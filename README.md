@@ -15,10 +15,15 @@ Raw output URL:
 1. Fetch enabled public sources with bounded timeouts and retries.
 2. Extract supported URI configurations and decode base64 subscription feeds.
 3. Validate syntax and deduplicate endpoint identities.
-4. Test each candidate through sing-box using a local SOCKS inbound and a small HTTPS probe.
-5. Keep candidates with measured proxy request latency below 2000 ms.
-6. Select an adaptive pool of 50–200, apply ZERYNX naming, and atomically publish.
-7. Preserve the last known-good output if collection, validation, or publishing prerequisites fail.
+4. Test candidates concurrently through isolated sing-box SOCKS instances (up to 24 probe workers).
+5. Run three independent HTTPS probe rounds against rotating destinations, with one fallback destination per round.
+6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
+7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; select the fastest adaptive pool of 50–200.
+8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
+
+## Probe quality
+
+The engine uses three independent real-request rounds, rotating across Google and Cloudflare probe endpoints. A node must pass at least two rounds. Selection is based on median successful latency; ties prefer more successful rounds and lower jitter. The probe pool is concurrency-limited and source intake is round-robin balanced.
 
 ## Important measurement note
 
