@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-02T10:44:57Z",
-  "sources_enabled": 11,
+  "updated_at_utc": "2026-12-02T13:57:24Z",
+  "sources_enabled": 12,
   "sources_failed": 1,
   "sources_errors": [
     {
@@ -9,12 +9,22 @@
       "error": "ValueError: source exceeds configured size limit"
     }
   ],
-  "fetched_entries": 13553,
+  "fetched_entries": 14497,
   "unique_candidates": 900,
-  "verified_under_2000ms": 179,
-  "published": 179,
+  "verified_under_2000ms": 239,
+  "probe_outcomes": {
+    "startup_failed": 40,
+    "unreachable": 375,
+    "timeout": 242,
+    "ok": 207,
+    "ok_fallback": 34,
+    "invalid_config": 2,
+    "over_limit": 2
+  },
+  "published": 200,
   "special_names": 55,
-  "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner",
-  "latency_min_ms": 48,
-  "latency_max_ms": 1840
+  "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner; multiple independent probe endpoints with fallback",
+  "probe_fallback_successes": 34,
+  "latency_min_ms": 33,
+  "latency_max_ms": 857
 }
