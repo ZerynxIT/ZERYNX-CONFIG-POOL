@@ -64,25 +64,37 @@
       "name": "goololgoo proxy-bot",
       "url": "https://raw.githubusercontent.com/goololgoo/proxy-bot/refs/heads/main/goololgoo.txt",
       "enabled": true
+    },
+    {
+      "name": "0xRadikal verified configs",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "0xRadikal fast configs",
+      "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt",
+      "enabled": true
     }
   ],
   "settings": {
-    "timeout_seconds": 18,
-    "max_response_bytes": 5000000,
+    "timeout_seconds": 22,
+    "max_response_bytes": 12000000,
     "retries": 2,
-    "max_candidates": 900,
+    "max_candidates": 1600,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 7,
-    "concurrency": 20,
+    "probe_timeout_seconds": 5,
+    "concurrency": 24,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
       "https://www.gstatic.com/generate_204",
       "https://cp.cloudflare.com/generate_204",
       "https://www.google.com/generate_204"
-    ]
+    ],
+    "probe_rounds": 3,
+    "min_successful_rounds": 2
   }
 }
