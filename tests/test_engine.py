@@ -1,9 +1,13 @@
 import base64
 import json
-import subprocess
 from unittest.mock import patch
 import unittest
-from engine.main import special_name_count, identity, rename_uri, URI_RE, probe
+
+from engine.main import (
+    special_name_count, identity, rename_uri, URI_RE,
+    probe, summarize_rounds,
+)
+
 
 class EngineTests(unittest.TestCase):
     def test_special_name_thresholds(self):
@@ -44,36 +48,60 @@ class EngineTests(unittest.TestCase):
         uri = "vless://id@example.com:443?security=tls&amp;type=ws"
         self.assertIn("&type=ws", html.unescape(uri))
 
+    def test_summarize_rounds_uses_median_and_jitter(self):
+        summary = summarize_rounds([100, 300, 200], required_successes=2)
+        self.assertEqual(summary["latency_ms"], 200)
+        self.assertEqual(summary["successful_rounds"], 3)
+        self.assertEqual(summary["jitter_ms"], 200)
+
+    def test_summarize_rounds_requires_minimum_successes(self):
+        self.assertIsNone(summarize_rounds([100, None, None], required_successes=2))
+
     def test_invalid_configuration_has_separate_probe_status(self):
         with patch("engine.main.build_outbound", side_effect=ValueError("bad config")):
-            self.assertEqual(probe("vless://broken", 7), (None, "invalid_config"))
+            self.assertEqual(probe("vless://broken", 5), (None, "invalid_config"))
 
-    def test_probe_uses_fallback_endpoint_after_primary_failure(self):
-        completed = [
-            subprocess.CompletedProcess(args=["curl"], returncode=28, stdout="", stderr="timeout"),
-            subprocess.CompletedProcess(args=["curl"], returncode=0, stdout="204", stderr=""),
+    def test_probe_uses_fallback_and_three_independent_rounds(self):
+        from engine.main import probe_detailed
+        results = [
+            (None, "timeout"), (120, "ok"),
+            (100, "ok"),
+            (80, "ok"),
         ]
         with (
             patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
             patch("engine.main.subprocess.Popen") as popen,
             patch("engine.main.socket.create_connection"),
-            patch("engine.main.subprocess.run", side_effect=completed),
+            patch("engine.main._curl_probe", side_effect=results) as curl_probe,
         ):
             popen.return_value.poll.return_value = None
-            latency, outcome = probe(
-                "vless://id@example.com:443", 7,
-                ["https://primary.invalid/generate_204", "https://fallback.invalid/generate_204"]
+            summary, outcome = probe_detailed(
+                "vless://id@example.com:443", 5,
+                ["https://one.invalid/generate_204", "https://two.invalid/generate_204"],
+                rounds=3, required_successes=2,
             )
-            self.assertIsNotNone(latency)
-            self.assertEqual(outcome, "ok_fallback")
+            self.assertEqual(summary["latency_ms"], 100)
+            self.assertEqual(summary["successful_rounds"], 3)
+            self.assertEqual(outcome, "ok_3of3")
+            self.assertEqual(curl_probe.call_count, 4)
 
-    def test_probe_timeout_is_not_reported_as_invalid_config(self):
-        with patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}), \
-             patch("engine.main.subprocess.Popen") as popen, \
-             patch("engine.main.socket.create_connection"), \
-             patch("engine.main.subprocess.run", side_effect=subprocess.TimeoutExpired("curl", 8)):
+    def test_probe_rejects_unstable_node(self):
+        from engine.main import probe_detailed
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main._curl_probe", return_value=(None, "timeout")),
+        ):
             popen.return_value.poll.return_value = None
-            self.assertEqual(probe("vless://id@example.com:443", 7), (None, "timeout"))
+            summary, outcome = probe_detailed(
+                "vless://id@example.com:443", 5,
+                ["https://one.invalid/generate_204"],
+                rounds=3, required_successes=2,
+            )
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "unstable")
+
 
 if __name__ == "__main__":
     unittest.main()
