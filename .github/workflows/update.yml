@@ -28,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -71,4 +71,21 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh ZERYNX config pool"
-          git push
+
+          # Rebase generated output on top of any source/code commits that landed
+          # while this scheduled collection was running.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            echo "Publish race detected (attempt $attempt); retrying after refreshing main."
+            sleep $((attempt * 2))
+          done
+
+          echo "Unable to publish after 3 attempts."
+          exit 1
