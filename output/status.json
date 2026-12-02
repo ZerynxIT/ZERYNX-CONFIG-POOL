@@ -1,4 +1,24 @@
 {
-  "status": "not_initialized",
-  "message": "Waiting for first successful scheduled run."
+  "status": "ok",
+  "updated_at_utc": "2026-12-02T10:39:28Z",
+  "sources_enabled": 12,
+  "sources_failed": 2,
+  "sources_errors": [
+    {
+      "source": "Epodonios v2ray-configs",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Epodonios/v2ray-configs/refs/heads/main/Sub1.txt"
+    },
+    {
+      "source": "shabane kamaji merged",
+      "error": "ValueError: source exceeds configured size limit"
+    }
+  ],
+  "fetched_entries": 13553,
+  "unique_candidates": 900,
+  "verified_under_2000ms": 241,
+  "published": 200,
+  "special_names": 55,
+  "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner",
+  "latency_min_ms": 43,
+  "latency_max_ms": 562
 }
