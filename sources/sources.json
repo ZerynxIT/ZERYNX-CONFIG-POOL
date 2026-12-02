@@ -65,13 +65,13 @@
     "timeout_seconds": 18,
     "max_response_bytes": 5000000,
     "retries": 2,
-    "max_candidates": 2500,
+    "max_candidates": 900,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 9,
-    "concurrency": 12,
+    "probe_timeout_seconds": 7,
+    "concurrency": 20,
     "germany_weight": 4,
     "other_flag_weight": 1
   }
