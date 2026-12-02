@@ -135,6 +135,13 @@ def build_outbound(uri):
         raise ValueError("missing host or port")
     user = unquote(parts.username or "")
     password = unquote(parts.password or "")
+    if scheme == "ss" and user and ":" not in user:
+        try:
+            decoded_user = base64.urlsafe_b64decode(user + "=" * (-len(user) % 4)).decode("utf-8")
+            if ":" in decoded_user:
+                user, password = decoded_user.split(":", 1)
+        except Exception:
+            pass
     outbound = {"tag": "proxy", "server": host, "server_port": port}
     if scheme == "vless":
         outbound.update({"type": "vless", "uuid": user})
@@ -258,7 +265,7 @@ def rename_uri(uri, display_name):
         except Exception:
             pass
     base = uri.split("#", 1)[0]
-    return base + "#" + quote(display_name, safe=" @-_.!~*'()")
+    return base + "#" + quote(display_name, safe="@-_.!~*'()")
 
 
 def special_name_count(count):
