@@ -1,0 +1,357 @@
+from __future__ import annotations
+
+import base64
+import concurrent.futures
+import json
+import os
+import random
+import re
+import shutil
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit, quote
+
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "sources" / "sources.json"
+OUTPUT_PATH = ROOT / "output" / "ZERYNX-CONFIG.txt"
+STATUS_PATH = ROOT / "output" / "status.json"
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": "ZERYNX-Config-Pool/1.0"})
+WRITE_LOCK = threading.Lock()
+FLAGS = [
+    ("🇩🇪", 4), ("🇦🇹", 1), ("🇳🇱", 1), ("🇫🇷", 1), ("🇨🇭", 1),
+    ("🇸🇪", 1), ("🇳🇴", 1), ("🇫🇮", 1), ("🇬🇧", 1), ("🇺🇸", 1),
+    ("🇨🇦", 1), ("🇯🇵", 1), ("🇸🇬", 1), ("🇰🇷", 1), ("🇵🇱", 1),
+    ("🇮🇹", 1), ("🇪🇸", 1), ("🇨🇿", 1), ("🇧🇪", 1), ("🇨🇱", 1),
+]
+URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic)://[^\s\"'<>]+")
+
+
+def load_settings():
+    data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    return data["sources"], data.get("settings", {})
+
+
+def fetch_source(source, settings):
+    url = source["url"]
+    last_error = "unknown error"
+    for attempt in range(int(settings.get("retries", 2)) + 1):
+        try:
+            response = SESSION.get(
+                url,
+                timeout=int(settings.get("timeout_seconds", 18)),
+                allow_redirects=True,
+            )
+            response.raise_for_status()
+            raw = response.content
+            if len(raw) > int(settings.get("max_response_bytes", 5_000_000)):
+                raise ValueError("source exceeds configured size limit")
+            text = raw.decode("utf-8-sig", errors="replace")
+            found = URI_RE.findall(text)
+            if not found:
+                compact = re.sub(r"\s+", "", text)
+                try:
+                    decoded = base64.b64decode(compact + "=" * (-len(compact) % 4), validate=False)
+                    candidate = decoded.decode("utf-8", errors="ignore")
+                    found = URI_RE.findall(candidate)
+                except Exception:
+                    found = []
+            return source["name"], found, None
+        except Exception as exc:
+            last_error = type(exc).__name__ + ": " + str(exc)[:160]
+            if attempt < int(settings.get("retries", 2)):
+                time.sleep(0.5 * (attempt + 1))
+    return source["name"], [], last_error
+
+
+def clean_uri(uri):
+    uri = uri.strip().rstrip("),;]")
+    return uri
+
+
+def identity(uri):
+    parts = urlsplit(uri)
+    # Fragment is a display label and must not make an otherwise identical node unique.
+    return parts.scheme.lower() + "://" + parts.netloc + parts.path + ("?" + parts.query if parts.query else "")
+
+
+def decode_vmess(uri):
+    payload = uri[len("vmess://"):]
+    payload += "=" * (-len(payload) % 4)
+    data = json.loads(base64.urlsafe_b64decode(payload).decode("utf-8"))
+    server = data.get("add") or data.get("address")
+    port = int(data.get("port"))
+    user_id = data.get("id")
+    if not server or not user_id:
+        raise ValueError("invalid vmess endpoint")
+    network = (data.get("net") or "tcp").lower()
+    outbound = {
+        "type": "vmess", "tag": "proxy", "server": server, "server_port": port,
+        "uuid": user_id, "security": data.get("scy") or "auto",
+        "alter_id": int(data.get("aid") or 0),
+    }
+    tls_enabled = str(data.get("tls", "")).lower() in ("tls", "true", "1")
+    if tls_enabled:
+        outbound["tls"] = {
+            "enabled": True,
+            "server_name": data.get("sni") or data.get("host") or server,
+            "insecure": str(data.get("allowInsecure", "0")) in ("1", "true"),
+        }
+    if network in ("ws", "grpc", "httpupgrade"):
+        transport = {"type": network}
+        if network == "ws":
+            transport["path"] = data.get("path") or "/"
+            if data.get("host"):
+                transport["headers"] = {"Host": data["host"]}
+        elif network == "grpc":
+            transport["service_name"] = data.get("path") or data.get("serviceName") or ""
+        outbound["transport"] = transport
+    return outbound
+
+
+def build_outbound(uri):
+    parts = urlsplit(uri)
+    scheme = parts.scheme.lower()
+    query = parse_qs(parts.query)
+    host = parts.hostname
+    port = parts.port
+    if scheme == "vmess":
+        return decode_vmess(uri)
+    if not host or not port:
+        raise ValueError("missing host or port")
+    user = unquote(parts.username or "")
+    password = unquote(parts.password or "")
+    outbound = {"tag": "proxy", "server": host, "server_port": port}
+    if scheme == "vless":
+        outbound.update({"type": "vless", "uuid": user})
+        flow = (query.get("flow") or [""])[0]
+        if flow:
+            outbound["flow"] = flow
+    elif scheme == "trojan":
+        outbound.update({"type": "trojan", "password": password or user})
+    elif scheme == "ss":
+        outbound.update({"type": "shadowsocks", "method": user, "password": password})
+    elif scheme in ("hysteria2", "hy2"):
+        outbound.update({"type": "hysteria2", "password": password or user})
+        if query.get("obfs"):
+            outbound["obfs"] = {"type": query["obfs"][0], "password": (query.get("obfs-password") or [""])[0]}
+    elif scheme == "tuic":
+        outbound.update({
+            "type": "tuic", "uuid": user, "password": password,
+            "congestion_control": (query.get("congestion_control") or ["bbr"])[0],
+            "udp_relay_mode": (query.get("udp_relay_mode") or ["native"])[0],
+        })
+    else:
+        raise ValueError("unsupported protocol")
+    security = (query.get("security") or [""])[0].lower()
+    sni = (query.get("sni") or query.get("peer") or [""])[0]
+    if security in ("tls", "reality") or scheme in ("trojan", "hysteria2", "hy2", "tuic"):
+        tls = {"enabled": True, "server_name": sni or host}
+        insecure = (query.get("allowInsecure") or query.get("insecure") or [""])[0]
+        if insecure in ("1", "true"):
+            tls["insecure"] = True
+        alpn = query.get("alpn")
+        if alpn:
+            tls["alpn"] = [x for item in alpn for x in item.split(",") if x]
+        fp = (query.get("fp") or [""])[0]
+        if fp:
+            tls["utls"] = {"enabled": True, "fingerprint": fp}
+        if security == "reality":
+            tls["reality"] = {
+                "enabled": True,
+                "public_key": (query.get("pbk") or [""])[0],
+                "short_id": (query.get("sid") or [""])[0],
+            }
+        outbound["tls"] = tls
+    net = (query.get("type") or query.get("network") or ["tcp"])[0].lower()
+    if net in ("ws", "grpc", "httpupgrade"):
+        transport = {"type": net}
+        if net == "ws":
+            transport["path"] = (query.get("path") or ["/"])[0]
+            ws_host = (query.get("host") or [""])[0]
+            if ws_host:
+                transport["headers"] = {"Host": ws_host}
+        elif net == "grpc":
+            transport["service_name"] = (query.get("serviceName") or query.get("service_name") or [""])[0]
+        outbound["transport"] = transport
+    return outbound
+
+
+def reserve_port():
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    return port
+
+
+def probe(uri, timeout):
+    try:
+        outbound = build_outbound(uri)
+        port = reserve_port()
+        config = {
+            "log": {"level": "error"},
+            "inbounds": [{
+                "type": "socks", "tag": "local-socks", "listen": "127.0.0.1",
+                "listen_port": port, "users": [],
+            }],
+            "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
+            "route": {"final": "proxy"},
+        }
+        with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
+            config_file = Path(temp) / "config.json"
+            config_file.write_text(json.dumps(config), encoding="utf-8")
+            proc = subprocess.Popen(
+                ["sing-box", "run", "-c", str(config_file)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            try:
+                time.sleep(0.65)
+                if proc.poll() is not None:
+                    return None
+                started = time.monotonic()
+                result = subprocess.run(
+                    [
+                        "curl", "--silent", "--show-error", "--output", "/dev/null",
+                        "--write-out", "%{http_code}", "--connect-timeout", "4",
+                        "--max-time", str(timeout), "--socks5-hostname",
+                        f"127.0.0.1:{port}", "https://www.gstatic.com/generate_204",
+                    ],
+                    capture_output=True, text=True, timeout=timeout + 2,
+                )
+                elapsed = (time.monotonic() - started) * 1000
+                if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
+                    return round(elapsed)
+                return None
+            finally:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=1.5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+    except Exception:
+        return None
+
+
+def rename_uri(uri, display_name):
+    if uri.lower().startswith("vmess://"):
+        try:
+            payload = uri[len("vmess://"):]
+            data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+            data["ps"] = display_name
+            encoded = base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode()).decode().rstrip("=")
+            return "vmess://" + encoded
+        except Exception:
+            pass
+    base = uri.split("#", 1)[0]
+    return base + "#" + quote(display_name, safe=" @-_.!~*'()")
+
+
+def special_name_count(count):
+    if 50 <= count < 70:
+        return 15
+    if 70 <= count < 100:
+        return 40
+    if count >= 100:
+        return 55
+    return 0
+
+
+def write_json_atomic(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temp, path)
+
+
+def main():
+    sources, settings = load_settings()
+    enabled = [s for s in sources if s.get("enabled")]
+    fetched = []
+    source_errors = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(enabled)))) as pool:
+        futures = [pool.submit(fetch_source, source, settings) for source in enabled]
+        for future in concurrent.futures.as_completed(futures):
+            name, items, error = future.result()
+            fetched.extend(clean_uri(x) for x in items)
+            if error:
+                source_errors.append({"source": name, "error": error})
+    if not fetched:
+        raise RuntimeError("All enabled sources failed or returned no supported configurations")
+
+    unique = {}
+    for uri in fetched:
+        if not URI_RE.fullmatch(uri):
+            continue
+        unique.setdefault(identity(uri), uri)
+    candidates = list(unique.values())[:int(settings.get("max_candidates", 2500))]
+    if not candidates:
+        raise RuntimeError("No supported, unique configuration URIs were collected")
+
+    latencies = {}
+    max_latency = int(settings.get("max_latency_ms", 2000))
+    workers = int(settings.get("concurrency", 12))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 9))): uri for uri in candidates}
+        for future in concurrent.futures.as_completed(future_map):
+            uri = future_map[future]
+            value = future.result()
+            if value is not None and value < max_latency:
+                latencies[uri] = value
+
+    if len(latencies) < int(settings.get("min_pool", 50)):
+        raise RuntimeError(
+            f"Only {len(latencies)} verified configurations; minimum is {settings.get('min_pool', 50)}. "
+            "Previous output has been preserved."
+        )
+
+    selected = sorted(latencies, key=lambda item: (latencies[item], item))[:int(settings.get("max_pool", 200))]
+    count = len(selected)
+    special_count = special_name_count(count)
+    special_indices = set(random.sample(range(count), min(special_count, count)))
+    flag_weights = [weight for _, weight in FLAGS]
+    output_lines = []
+    for index, uri in enumerate(selected, start=1):
+        flag = random.choices([item[0] for item in FLAGS], weights=flag_weights, k=1)[0]
+        display = "@ZERYNXITCOMPUTER" if index - 1 in special_indices else f"ZERYNX {flag}-{index}"
+        output_lines.append(rename_uri(uri, display))
+
+    content = "\n".join(output_lines) + "\n"
+    if len(output_lines) != count or len(set(identity(x) for x in output_lines)) != count:
+        raise RuntimeError("Output integrity check failed; previous output preserved")
+    if not all(URI_RE.fullmatch(line) for line in output_lines):
+        raise RuntimeError("Output contains an invalid URI; previous output preserved")
+
+    # Atomic replacement: the old pool remains intact until every check has passed.
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = OUTPUT_PATH.with_suffix(".txt.tmp")
+    temp_path.write_text(content, encoding="utf-8")
+    os.replace(temp_path, OUTPUT_PATH)
+
+    status = {
+        "status": "ok",
+        "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "sources_enabled": len(enabled),
+        "sources_failed": len(source_errors),
+        "sources_errors": source_errors,
+        "fetched_entries": len(fetched),
+        "unique_candidates": len(candidates),
+        "verified_under_2000ms": len(latencies),
+        "published": count,
+        "special_names": special_count,
+        "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner",
+        "latency_min_ms": min(latencies[x] for x in selected),
+        "latency_max_ms": max(latencies[x] for x in selected),
+    }
+    write_json_atomic(STATUS_PATH, status)
+    print(json.dumps({k: v for k, v in status.items() if k != "sources_errors"}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
