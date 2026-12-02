@@ -65,27 +65,33 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/ZERYNX-CONFIG.txt output/status.json
-          if git diff --cached --quiet; then
-            echo "No output changes."
-            exit 0
-          fi
-          git commit -m "chore: refresh ZERYNX config pool"
 
-          # Rebase generated output on top of any source/code commits that landed
-          # while this scheduled collection was running.
-          for attempt in 1 2 3; do
+          # Preserve this run's validated output while refreshing the branch.
+          mkdir -p /tmp/zerynx-publish
+          cp output/ZERYNX-CONFIG.txt /tmp/zerynx-publish/ZERYNX-CONFIG.txt
+          cp output/status.json /tmp/zerynx-publish/status.json
+
+          for attempt in 1 2 3 4 5; do
             git fetch origin main
-            if git rebase origin/main; then
-              if git push origin HEAD:main; then
-                exit 0
-              fi
-            else
-              git rebase --abort || true
+            git reset --hard origin/main
+            cp /tmp/zerynx-publish/ZERYNX-CONFIG.txt output/ZERYNX-CONFIG.txt
+            cp /tmp/zerynx-publish/status.json output/status.json
+            git add output/ZERYNX-CONFIG.txt output/status.json
+
+            if git diff --cached --quiet; then
+              echo "No output changes."
+              exit 0
             fi
-            echo "Publish race detected (attempt $attempt); retrying after refreshing main."
-            sleep $((attempt * 2))
+
+            git commit -m "chore: refresh ZERYNX config pool"
+            if git push origin HEAD:main; then
+              echo "Published validated pool successfully."
+              exit 0
+            fi
+
+            echo "Publish race detected (attempt $attempt); refreshing main."
+            sleep $((attempt * 3))
           done
 
-          echo "Unable to publish after 3 attempts."
+          echo "Unable to publish after 5 attempts."
           exit 1
