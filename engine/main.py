@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import concurrent.futures
+import html
 import json
 import os
 import random
@@ -55,7 +56,7 @@ def fetch_source(source, settings):
             raw = response.raw.read(limit + 1, decode_content=True)
             if len(raw) > limit:
                 raise ValueError("source exceeds configured size limit")
-            text = raw.decode("utf-8-sig", errors="replace")
+            text = html.unescape(raw.decode("utf-8-sig", errors="replace"))
             found = URI_RE.findall(text)
             if not found:
                 compact = re.sub(r"\s+", "", text)
@@ -217,43 +218,57 @@ def reserve_port():
 
 
 def probe(uri, timeout):
+    """Return (latency_ms, outcome), keeping timeout distinct from invalid/startup errors."""
     try:
         outbound = build_outbound(uri)
-        port = reserve_port()
-        config = {
-            "log": {"level": "error"},
-            "inbounds": [{
-                "type": "socks", "tag": "local-socks", "listen": "127.0.0.1",
-                "listen_port": port,
-            }],
-            "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
-            "route": {"final": "proxy"},
-        }
+    except Exception:
+        return None, "invalid_config"
+    port = reserve_port()
+    config = {
+        "log": {"level": "error"},
+        "inbounds": [{"type": "socks", "tag": "local-socks", "listen": "127.0.0.1", "listen_port": port}],
+        "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
+        "route": {"final": "proxy"},
+    }
+    try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
             config_file.write_text(json.dumps(config), encoding="utf-8")
-            proc = subprocess.Popen(
-                ["sing-box", "run", "-c", str(config_file)],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
             try:
-                time.sleep(0.65)
-                if proc.poll() is not None:
-                    return None
+                proc = subprocess.Popen(["sing-box", "run", "-c", str(config_file)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception:
+                return None, "startup_failed"
+            try:
+                ready = False
+                deadline = time.monotonic() + 2.5
+                while time.monotonic() < deadline:
+                    if proc.poll() is not None:
+                        return None, "startup_failed"
+                    try:
+                        with socket.create_connection(("127.0.0.1", port), timeout=0.15):
+                            ready = True
+                            break
+                    except OSError:
+                        time.sleep(0.1)
+                if not ready:
+                    return None, "startup_failed"
                 started = time.monotonic()
-                result = subprocess.run(
-                    [
+                try:
+                    result = subprocess.run([
                         "curl", "--silent", "--show-error", "--output", "/dev/null",
                         "--write-out", "%{http_code}", "--connect-timeout", "4",
                         "--max-time", str(timeout), "--socks5-hostname",
                         f"127.0.0.1:{port}", "https://www.gstatic.com/generate_204",
-                    ],
-                    capture_output=True, text=True, timeout=timeout + 2,
-                )
-                elapsed = (time.monotonic() - started) * 1000
+                    ], capture_output=True, text=True, timeout=timeout + 2)
+                except subprocess.TimeoutExpired:
+                    return None, "timeout"
+                elapsed = round((time.monotonic() - started) * 1000)
                 if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
-                    return round(elapsed)
-                return None
+                    return elapsed, "ok"
+                if result.returncode == 28:
+                    return None, "timeout"
+                return None, "unreachable"
             finally:
                 proc.terminate()
                 try:
@@ -261,7 +276,7 @@ def probe(uri, timeout):
                 except subprocess.TimeoutExpired:
                     proc.kill()
     except Exception:
-        return None
+        return None, "probe_error"
 
 
 def rename_uri(uri, display_name):
@@ -320,15 +335,22 @@ def main():
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
     latencies = {}
+    probe_outcomes = {}
     max_latency = int(settings.get("max_latency_ms", 2000))
     workers = int(settings.get("concurrency", 20))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 7))): uri for uri in candidates}
         for future in concurrent.futures.as_completed(future_map):
             uri = future_map[future]
-            value = future.result()
-            if value is not None and value < max_latency:
+            try:
+                value, outcome = future.result()
+            except Exception:
+                value, outcome = None, "probe_error"
+            probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+            if outcome == "ok" and value is not None and value < max_latency:
                 latencies[uri] = value
+            elif outcome == "ok" and value is not None:
+                probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
 
     if len(latencies) < int(settings.get("min_pool", 50)):
         raise RuntimeError(
@@ -368,6 +390,7 @@ def main():
         "fetched_entries": len(fetched),
         "unique_candidates": len(candidates),
         "verified_under_2000ms": len(latencies),
+        "probe_outcomes": probe_outcomes,
         "published": count,
         "special_names": special_count,
         "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner",
