@@ -49,7 +49,7 @@ def fetch_source(source, settings):
                 stream=True,
             )
             response.raise_for_status()
-            limit = int(settings.get("max_response_bytes", 5_000_000))
+            limit = int(settings.get("max_response_bytes", 12_000_000))
             announced = int(response.headers.get("Content-Length", "0") or 0)
             if announced > limit:
                 raise ValueError("source exceeds configured size limit")
@@ -217,8 +217,44 @@ def reserve_port():
     return port
 
 
-def probe(uri, timeout, probe_urls=None):
-    """Probe through several independent HTTPS targets to avoid endpoint-specific false timeouts."""
+def _curl_probe(port, target, timeout):
+    started = time.monotonic()
+    try:
+        result = subprocess.run([
+            "curl", "--silent", "--show-error", "--output", "/dev/null",
+            "--write-out", "%{http_code}", "--connect-timeout", "2",
+            "--max-time", str(timeout), "--socks5-hostname",
+            f"127.0.0.1:{port}", target,
+        ], capture_output=True, text=True, timeout=timeout + 1)
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
+    elapsed = max(1, round((time.monotonic() - started) * 1000))
+    if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
+        return elapsed, "ok"
+    return None, "timeout" if result.returncode == 28 else "unreachable"
+
+
+def summarize_rounds(round_latencies, required_successes=2):
+    values = [int(value) for value in round_latencies if value is not None]
+    if len(values) < required_successes:
+        return None
+    values.sort()
+    middle = len(values) // 2
+    if len(values) % 2:
+        median = values[middle]
+    else:
+        median = round((values[middle - 1] + values[middle]) / 2)
+    return {
+        "latency_ms": median,
+        "successful_rounds": len(values),
+        "rounds": len(round_latencies),
+        "jitter_ms": max(values) - min(values),
+        "round_latencies_ms": values,
+    }
+
+
+def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2):
+    """Run independent real HTTPS probes through one isolated sing-box instance."""
     try:
         outbound = build_outbound(uri)
     except Exception:
@@ -235,18 +271,25 @@ def probe(uri, timeout, probe_urls=None):
         "https://cp.cloudflare.com/generate_204",
         "https://www.google.com/generate_204",
     ]
+    targets = list(dict.fromkeys(targets))
+    if not targets:
+        return None, "no_probe_targets"
+    round_latencies = []
+    timeout_per_target = max(2, min(int(timeout), 5))
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
             config_file.write_text(json.dumps(config), encoding="utf-8")
             try:
-                proc = subprocess.Popen(["sing-box", "run", "-c", str(config_file)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                proc = subprocess.Popen(
+                    ["sing-box", "run", "-c", str(config_file)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
             except Exception:
                 return None, "startup_failed"
             try:
                 ready = False
-                deadline = time.monotonic() + 2.5
+                deadline = time.monotonic() + 3.0
                 while time.monotonic() < deadline:
                     if proc.poll() is not None:
                         return None, "startup_failed"
@@ -255,30 +298,31 @@ def probe(uri, timeout, probe_urls=None):
                             ready = True
                             break
                     except OSError:
-                        time.sleep(0.1)
+                        time.sleep(0.08)
                 if not ready:
                     return None, "startup_failed"
 
-                saw_timeout = False
-                per_target_timeout = max(3, min(int(timeout), 4))
-                for target_index, target in enumerate(targets):
-                    started = time.monotonic()
-                    try:
-                        result = subprocess.run([
-                            "curl", "--silent", "--show-error", "--output", "/dev/null",
-                            "--write-out", "%{http_code}", "--connect-timeout", "2",
-                            "--max-time", str(per_target_timeout), "--socks5-hostname",
-                            f"127.0.0.1:{port}", target,
-                        ], capture_output=True, text=True, timeout=per_target_timeout + 2)
-                    except subprocess.TimeoutExpired:
-                        saw_timeout = True
-                        continue
-                    elapsed = round((time.monotonic() - started) * 1000)
-                    if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
-                        return elapsed, "ok" if target_index == 0 else "ok_fallback"
-                    if result.returncode == 28:
-                        saw_timeout = True
-                return None, "timeout" if saw_timeout else "unreachable"
+                # Three rounds start at different destinations. Each round may use
+                # one fallback target, so a single blocked probe host cannot reject a node.
+                for round_index in range(max(1, int(rounds))):
+                    start = round_index % len(targets)
+                    ordered = targets[start:] + targets[:start]
+                    round_latency = None
+                    for target in ordered[:min(2, len(ordered))]:
+                        round_latency, _ = _curl_probe(port, target, timeout_per_target)
+                        if round_latency is not None:
+                            break
+                    round_latencies.append(round_latency)
+
+                summary = summarize_rounds(round_latencies, required_successes)
+                if summary is None:
+                    if any(value is None for value in round_latencies):
+                        return None, "unstable"
+                    return None, "unreachable"
+                summary["round_latencies_ms"] = round_latencies
+                summary["target_count"] = len(targets)
+                outcome = "ok_3of3" if summary["successful_rounds"] == 3 else "ok_2of3"
+                return summary, outcome
             finally:
                 proc.terminate()
                 try:
@@ -287,6 +331,13 @@ def probe(uri, timeout, probe_urls=None):
                     proc.kill()
     except Exception:
         return None, "probe_error"
+
+
+def probe(uri, timeout, probe_urls=None):
+    """Compatibility wrapper used by tests and simple callers."""
+    summary, outcome = probe_detailed(uri, timeout, probe_urls)
+    return (summary["latency_ms"], outcome) if summary else (None, outcome)
+
 
 def rename_uri(uri, display_name):
     if uri.lower().startswith("vmess://"):
@@ -322,15 +373,24 @@ def write_json_atomic(path, payload):
 def main():
     sources, settings = load_settings()
     enabled = [s for s in sources if s.get("enabled")]
-    fetched = []
+    fetched_by_source = [None] * len(enabled)
     source_errors = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(enabled)))) as pool:
-        futures = [pool.submit(fetch_source, source, settings) for source in enabled]
-        for future in concurrent.futures.as_completed(futures):
-            name, items, error = future.result()
-            fetched.extend(clean_uri(x) for x in items)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, max(1, len(enabled)))) as pool:
+        future_map = {pool.submit(fetch_source, source, settings): index for index, source in enumerate(enabled)}
+        for future in concurrent.futures.as_completed(future_map):
+            index = future_map[future]
+            try:
+                name, items, error = future.result()
+            except Exception as exc:
+                name, items, error = enabled[index]["name"], [], type(exc).__name__ + ": " + str(exc)[:160]
+            fetched_by_source[index] = items
             if error:
                 source_errors.append({"source": name, "error": error})
+
+    fetched = []
+    for items in fetched_by_source:
+        if items:
+            fetched.extend(clean_uri(x) for x in items)
     if not fetched:
         raise RuntimeError("All enabled sources failed or returned no supported configurations")
 
@@ -338,36 +398,58 @@ def main():
     for uri in fetched:
         if not URI_RE.fullmatch(uri):
             continue
-        unique.setdefault(identity(uri), uri)
-    candidates = list(unique.values())[:int(settings.get("max_candidates", 900))]
+        try:
+            key = identity(uri)
+        except Exception:
+            continue
+        unique.setdefault(key, uri)
+    max_candidates = int(settings.get("max_candidates", 1600))
+    candidates = list(unique.values())[:max_candidates]
     if not candidates:
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
-    latencies = {}
     probe_outcomes = {}
+    measurements = {}
+    workers = max(1, min(int(settings.get("concurrency", 24)), len(candidates)))
+    rounds = max(1, int(settings.get("probe_rounds", 3)))
+    required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
     max_latency = int(settings.get("max_latency_ms", 2000))
-    workers = int(settings.get("concurrency", 20))
+    timeout = int(settings.get("probe_timeout_seconds", 5))
+    targets = settings.get("probe_urls") or []
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 7)), settings.get("probe_urls")): uri for uri in candidates}
+        future_map = {
+            pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes): uri
+            for uri in candidates
+        }
         for future in concurrent.futures.as_completed(future_map):
             uri = future_map[future]
             try:
-                value, outcome = future.result()
+                summary, outcome = future.result()
             except Exception:
-                value, outcome = None, "probe_error"
+                summary, outcome = None, "probe_error"
             probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
-            if outcome in ("ok", "ok_fallback") and value is not None and value < max_latency:
-                latencies[uri] = value
-            elif outcome in ("ok", "ok_fallback") and value is not None:
+            if summary and summary["latency_ms"] < max_latency:
+                measurements[uri] = summary
+            elif summary:
                 probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
 
-    if len(latencies) < int(settings.get("min_pool", 50)):
+    if len(measurements) < int(settings.get("min_pool", 50)):
         raise RuntimeError(
-            f"Only {len(latencies)} verified configurations; minimum is {settings.get('min_pool', 50)}. "
+            f"Only {len(measurements)} stable configurations; minimum is {settings.get('min_pool', 50)}. "
             "Previous output has been preserved."
         )
 
-    selected = sorted(latencies, key=lambda item: (latencies[item], item))[:int(settings.get("max_pool", 200))]
+    # Lowest median latency wins; ties prefer more successful rounds, then lower jitter.
+    ranked = sorted(
+        measurements,
+        key=lambda item: (
+            measurements[item]["latency_ms"],
+            -measurements[item]["successful_rounds"],
+            measurements[item]["jitter_ms"],
+            item,
+        ),
+    )
+    selected = ranked[:int(settings.get("max_pool", 200))]
     count = len(selected)
     special_count = special_name_count(count)
     special_indices = set(random.sample(range(count), min(special_count, count)))
@@ -384,12 +466,6 @@ def main():
     if not all(URI_RE.fullmatch(line) for line in output_lines):
         raise RuntimeError("Output contains an invalid URI; previous output preserved")
 
-    # Atomic replacement: the old pool remains intact until every check has passed.
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = OUTPUT_PATH.with_suffix(".txt.tmp")
-    temp_path.write_text(content, encoding="utf-8")
-    os.replace(temp_path, OUTPUT_PATH)
-
     status = {
         "status": "ok",
         "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -398,16 +474,30 @@ def main():
         "sources_errors": source_errors,
         "fetched_entries": len(fetched),
         "unique_candidates": len(candidates),
-        "verified_under_2000ms": len(latencies),
+        "stable_under_2000ms": len(measurements),
         "probe_outcomes": probe_outcomes,
         "published": count,
         "special_names": special_count,
-        "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner; multiple independent probe endpoints with fallback",
-        "probe_fallback_successes": probe_outcomes.get("ok_fallback", 0),
-        "latency_min_ms": min(latencies[x] for x in selected),
-        "latency_max_ms": max(latencies[x] for x in selected),
+        "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
+        "probe_workers": workers,
+        "probe_rounds": rounds,
+        "required_successful_rounds": required_successes,
+        "latency_min_ms": min(measurements[x]["latency_ms"] for x in selected),
+        "latency_max_ms": max(measurements[x]["latency_ms"] for x in selected),
+        "selected_median_latency_ms": round(sum(measurements[x]["latency_ms"] for x in selected) / count),
+        "selected_successful_rounds": sum(measurements[x]["successful_rounds"] for x in selected),
+        "selected_jitter_median_ms": sorted(measurements[x]["jitter_ms"] for x in selected)[count // 2],
     }
-    write_json_atomic(STATUS_PATH, status)
+
+    # Stage both files before replacing either; output is not touched until all
+    # collection, probe, ranking, and integrity checks have succeeded.
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    output_temp = OUTPUT_PATH.with_suffix(".txt.tmp")
+    status_temp = STATUS_PATH.with_suffix(".json.tmp")
+    output_temp.write_text(content, encoding="utf-8")
+    status_temp.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(output_temp, OUTPUT_PATH)
+    os.replace(status_temp, STATUS_PATH)
     print(json.dumps({k: v for k, v in status.items() if k != "sources_errors"}, ensure_ascii=False))
 
 
