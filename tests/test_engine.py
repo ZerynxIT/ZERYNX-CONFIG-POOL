@@ -1,7 +1,9 @@
 import base64
 import json
+import subprocess
+from unittest.mock import patch
 import unittest
-from engine.main import special_name_count, identity, rename_uri, URI_RE
+from engine.main import special_name_count, identity, rename_uri, URI_RE, probe
 
 class EngineTests(unittest.TestCase):
     def test_special_name_thresholds(self):
@@ -36,6 +38,23 @@ class EngineTests(unittest.TestCase):
 
     def test_uri_regex(self):
         self.assertTrue(URI_RE.fullmatch("vless://id@example.com:443?security=tls"))
+
+    def test_html_escaped_uri_parameters_are_normalized(self):
+        import html
+        uri = "vless://id@example.com:443?security=tls&amp;type=ws"
+        self.assertIn("&type=ws", html.unescape(uri))
+
+    def test_invalid_configuration_has_separate_probe_status(self):
+        with patch("engine.main.build_outbound", side_effect=ValueError("bad config")):
+            self.assertEqual(probe("vless://broken", 7), (None, "invalid_config"))
+
+    def test_probe_timeout_is_not_reported_as_invalid_config(self):
+        with patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}), \
+             patch("engine.main.subprocess.Popen") as popen, \
+             patch("engine.main.socket.create_connection"), \
+             patch("engine.main.subprocess.run", side_effect=subprocess.TimeoutExpired("curl", 8)):
+            popen.return_value.poll.return_value = None
+            self.assertEqual(probe("vless://id@example.com:443", 7), (None, "timeout"))
 
 if __name__ == "__main__":
     unittest.main()
