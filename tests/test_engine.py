@@ -1,3 +1,5 @@
+import base64
+import json
 import unittest
 from engine.main import special_name_count, identity, rename_uri, URI_RE
 
@@ -13,6 +15,18 @@ class EngineTests(unittest.TestCase):
     def test_dedup_ignores_display_fragment(self):
         a = "vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls#one"
         b = "vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls#two"
+        self.assertEqual(identity(a), identity(b))
+
+    def test_vmess_dedup_ignores_embedded_display_name(self):
+        base = {
+            "v": "2", "add": "example.com", "port": "443",
+            "id": "11111111-1111-4111-8111-111111111111",
+            "aid": "0", "net": "tcp", "type": "none", "tls": "tls"
+        }
+        first = dict(base, ps="old-name")
+        second = dict(base, ps="different-name")
+        a = "vmess://" + base64.urlsafe_b64encode(json.dumps(first).encode()).decode().rstrip("=")
+        b = "vmess://" + base64.urlsafe_b64encode(json.dumps(second).encode()).decode().rstrip("=")
         self.assertEqual(identity(a), identity(b))
 
     def test_name_replacement(self):
