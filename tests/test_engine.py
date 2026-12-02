@@ -48,6 +48,23 @@ class EngineTests(unittest.TestCase):
         with patch("engine.main.build_outbound", side_effect=ValueError("bad config")):
             self.assertEqual(probe("vless://broken", 7), (None, "invalid_config"))
 
+    def test_probe_uses_fallback_endpoint_after_primary_failure(self):
+        completed = [
+            subprocess.CompletedProcess(args=["curl"], returncode=28, stdout="", stderr="timeout"),
+            subprocess.CompletedProcess(args=["curl"], returncode=0, stdout="204", stderr=""),
+        ]
+        with patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}), \\
+             patch("engine.main.subprocess.Popen") as popen, \\
+             patch("engine.main.socket.create_connection"), \\
+             patch("engine.main.subprocess.run", side_effect=completed):
+            popen.return_value.poll.return_value = None
+            latency, outcome = probe(
+                "vless://id@example.com:443", 7,
+                ["https://primary.invalid/generate_204", "https://fallback.invalid/generate_204"]
+            )
+            self.assertIsNotNone(latency)
+            self.assertEqual(outcome, "ok_fallback")
+
     def test_probe_timeout_is_not_reported_as_invalid_config(self):
         with patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}), \
              patch("engine.main.subprocess.Popen") as popen, \
