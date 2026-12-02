@@ -33,7 +33,7 @@ The workflow requires the default `GITHUB_TOKEN` with repository Contents write 
 ## Safety and reliability
 
 - No source can make the workflow execute downloaded code.
-- Source fetches have size limits, timeouts, retries, and per-source error isolation.
+- Source fetches have size limits, timeouts, retries, HTML-entity normalization, and per-source error isolation.\n- Probe health counters distinguish timeouts and invalid configurations from reachable but over-limit (slow) proxies.
 - Tests are concurrency-limited and time-bounded.
 - A failed run never overwrites a previous valid output.
 - Logs avoid printing full configuration URIs and credentials.
