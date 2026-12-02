@@ -59,6 +59,11 @@
       "name": "miladtahanian Config-Collector",
       "url": "https://raw.githubusercontent.com/miladtahanian/Config-Collector/refs/heads/main/mixed_iran.txt",
       "enabled": true
+    },
+    {
+      "name": "goololgoo proxy-bot",
+      "url": "https://raw.githubusercontent.com/goololgoo/proxy-bot/refs/heads/main/goololgoo.txt",
+      "enabled": true
     }
   ],
   "settings": {
