@@ -338,7 +338,7 @@ def main():
         output_lines.append(rename_uri(uri, display))
 
     content = "\n".join(output_lines) + "\n"
-    if len(output_lines) != count or len(set(identity(x) for x in output_lines)) != count:
+    if len(output_lines) != count or len(set(selected)) != count:
         raise RuntimeError("Output integrity check failed; previous output preserved")
     if not all(URI_RE.fullmatch(line) for line in output_lines):
         raise RuntimeError("Output contains an invalid URI; previous output preserved")
