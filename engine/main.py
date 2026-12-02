@@ -6,11 +6,9 @@ import json
 import os
 import random
 import re
-import shutil
 import socket
 import subprocess
 import tempfile
-import threading
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit, quote
@@ -23,14 +21,13 @@ OUTPUT_PATH = ROOT / "output" / "ZERYNX-CONFIG.txt"
 STATUS_PATH = ROOT / "output" / "status.json"
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "ZERYNX-Config-Pool/1.0"})
-WRITE_LOCK = threading.Lock()
 FLAGS = [
     ("🇩🇪", 4), ("🇦🇹", 1), ("🇳🇱", 1), ("🇫🇷", 1), ("🇨🇭", 1),
     ("🇸🇪", 1), ("🇳🇴", 1), ("🇫🇮", 1), ("🇬🇧", 1), ("🇺🇸", 1),
     ("🇨🇦", 1), ("🇯🇵", 1), ("🇸🇬", 1), ("🇰🇷", 1), ("🇵🇱", 1),
     ("🇮🇹", 1), ("🇪🇸", 1), ("🇨🇿", 1), ("🇧🇪", 1), ("🇨🇱", 1),
 ]
-URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|ssr|hysteria2|hy2|tuic)://[^\s\"'<>]+")
+URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic)://[^\s\"'<>]+")
 
 
 def load_settings():
@@ -43,14 +40,20 @@ def fetch_source(source, settings):
     last_error = "unknown error"
     for attempt in range(int(settings.get("retries", 2)) + 1):
         try:
-            response = SESSION.get(
+            response = requests.get(
                 url,
+                headers={"User-Agent": "ZERYNX-Config-Pool/1.0"},
                 timeout=int(settings.get("timeout_seconds", 18)),
                 allow_redirects=True,
+                stream=True,
             )
             response.raise_for_status()
-            raw = response.content
-            if len(raw) > int(settings.get("max_response_bytes", 5_000_000)):
+            limit = int(settings.get("max_response_bytes", 5_000_000))
+            announced = int(response.headers.get("Content-Length", "0") or 0)
+            if announced > limit:
+                raise ValueError("source exceeds configured size limit")
+            raw = response.raw.read(limit + 1, decode_content=True)
+            if len(raw) > limit:
                 raise ValueError("source exceeds configured size limit")
             text = raw.decode("utf-8-sig", errors="replace")
             found = URI_RE.findall(text)
@@ -118,6 +121,11 @@ def decode_vmess(uri):
 def build_outbound(uri):
     parts = urlsplit(uri)
     scheme = parts.scheme.lower()
+    if scheme == "ss" and not parts.hostname:
+        payload = uri[len("ss://"):].split("#", 1)[0]
+        payload += "=" * (-len(payload) % 4)
+        decoded = base64.urlsafe_b64decode(payload).decode("utf-8")
+        parts = urlsplit("ss://" + decoded)
     query = parse_qs(parts.query)
     host = parts.hostname
     port = parts.port
@@ -199,7 +207,7 @@ def probe(uri, timeout):
             "log": {"level": "error"},
             "inbounds": [{
                 "type": "socks", "tag": "local-socks", "listen": "127.0.0.1",
-                "listen_port": port, "users": [],
+                "listen_port": port,
             }],
             "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
             "route": {"final": "proxy"},
@@ -290,15 +298,15 @@ def main():
         if not URI_RE.fullmatch(uri):
             continue
         unique.setdefault(identity(uri), uri)
-    candidates = list(unique.values())[:int(settings.get("max_candidates", 2500))]
+    candidates = list(unique.values())[:int(settings.get("max_candidates", 900))]
     if not candidates:
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
     latencies = {}
     max_latency = int(settings.get("max_latency_ms", 2000))
-    workers = int(settings.get("concurrency", 12))
+    workers = int(settings.get("concurrency", 20))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 9))): uri for uri in candidates}
+        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 7))): uri for uri in candidates}
         for future in concurrent.futures.as_completed(future_map):
             uri = future_map[future]
             value = future.result()
