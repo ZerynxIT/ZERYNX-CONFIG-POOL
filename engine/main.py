@@ -217,8 +217,8 @@ def reserve_port():
     return port
 
 
-def probe(uri, timeout):
-    """Return (latency_ms, outcome), keeping timeout distinct from invalid/startup errors."""
+def probe(uri, timeout, probe_urls=None):
+    """Probe through several independent HTTPS targets to avoid endpoint-specific false timeouts."""
     try:
         outbound = build_outbound(uri)
     except Exception:
@@ -230,6 +230,11 @@ def probe(uri, timeout):
         "outbounds": [outbound, {"type": "direct", "tag": "direct"}],
         "route": {"final": "proxy"},
     }
+    targets = probe_urls or [
+        "https://www.gstatic.com/generate_204",
+        "https://cp.cloudflare.com/generate_204",
+        "https://www.google.com/generate_204",
+    ]
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
@@ -253,22 +258,27 @@ def probe(uri, timeout):
                         time.sleep(0.1)
                 if not ready:
                     return None, "startup_failed"
-                started = time.monotonic()
-                try:
-                    result = subprocess.run([
-                        "curl", "--silent", "--show-error", "--output", "/dev/null",
-                        "--write-out", "%{http_code}", "--connect-timeout", "4",
-                        "--max-time", str(timeout), "--socks5-hostname",
-                        f"127.0.0.1:{port}", "https://www.gstatic.com/generate_204",
-                    ], capture_output=True, text=True, timeout=timeout + 2)
-                except subprocess.TimeoutExpired:
-                    return None, "timeout"
-                elapsed = round((time.monotonic() - started) * 1000)
-                if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
-                    return elapsed, "ok"
-                if result.returncode == 28:
-                    return None, "timeout"
-                return None, "unreachable"
+
+                saw_timeout = False
+                per_target_timeout = max(3, min(int(timeout), 4))
+                for target_index, target in enumerate(targets):
+                    started = time.monotonic()
+                    try:
+                        result = subprocess.run([
+                            "curl", "--silent", "--show-error", "--output", "/dev/null",
+                            "--write-out", "%{http_code}", "--connect-timeout", "2",
+                            "--max-time", str(per_target_timeout), "--socks5-hostname",
+                            f"127.0.0.1:{port}", target,
+                        ], capture_output=True, text=True, timeout=per_target_timeout + 2)
+                    except subprocess.TimeoutExpired:
+                        saw_timeout = True
+                        continue
+                    elapsed = round((time.monotonic() - started) * 1000)
+                    if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
+                        return elapsed, "ok" if target_index == 0 else "ok_fallback"
+                    if result.returncode == 28:
+                        saw_timeout = True
+                return None, "timeout" if saw_timeout else "unreachable"
             finally:
                 proc.terminate()
                 try:
@@ -277,7 +287,6 @@ def probe(uri, timeout):
                     proc.kill()
     except Exception:
         return None, "probe_error"
-
 
 def rename_uri(uri, display_name):
     if uri.lower().startswith("vmess://"):
@@ -339,7 +348,7 @@ def main():
     max_latency = int(settings.get("max_latency_ms", 2000))
     workers = int(settings.get("concurrency", 20))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 7))): uri for uri in candidates}
+        future_map = {pool.submit(probe, uri, int(settings.get("probe_timeout_seconds", 7)), settings.get("probe_urls")): uri for uri in candidates}
         for future in concurrent.futures.as_completed(future_map):
             uri = future_map[future]
             try:
@@ -347,9 +356,9 @@ def main():
             except Exception:
                 value, outcome = None, "probe_error"
             probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
-            if outcome == "ok" and value is not None and value < max_latency:
+            if outcome in ("ok", "ok_fallback") and value is not None and value < max_latency:
                 latencies[uri] = value
-            elif outcome == "ok" and value is not None:
+            elif outcome in ("ok", "ok_fallback") and value is not None:
                 probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
 
     if len(latencies) < int(settings.get("min_pool", 50)):
@@ -393,7 +402,8 @@ def main():
         "probe_outcomes": probe_outcomes,
         "published": count,
         "special_names": special_count,
-        "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner",
+        "latency_method": "HTTPS request through sing-box local SOCKS proxy from GitHub Actions runner; multiple independent probe endpoints with fallback",
+        "probe_fallback_successes": probe_outcomes.get("ok_fallback", 0),
         "latency_min_ms": min(latencies[x] for x in selected),
         "latency_max_ms": max(latencies[x] for x in selected),
     }
