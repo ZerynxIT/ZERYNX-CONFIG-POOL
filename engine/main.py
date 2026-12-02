@@ -80,7 +80,17 @@ def clean_uri(uri):
 
 def identity(uri):
     parts = urlsplit(uri)
-    # Fragment is a display label and must not make an otherwise identical node unique.
+    if parts.scheme.lower() == "vmess":
+        try:
+            payload = uri[len("vmess://"):]
+            payload += "=" * (-len(payload) % 4)
+            data = json.loads(base64.urlsafe_b64decode(payload).decode("utf-8"))
+            # VMess stores its display name inside the base64 JSON as "ps", not as a URL fragment.
+            data.pop("ps", None)
+            return "vmess://" + json.dumps(data, sort_keys=True, separators=(",", ":"))
+        except Exception:
+            pass
+    # For URI-based protocols, the fragment is only a display label.
     return parts.scheme.lower() + "://" + parts.netloc + parts.path + ("?" + parts.query if parts.query else "")
 
 
