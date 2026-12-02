@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,9 +46,10 @@ jobs:
           sudo install "$BIN" /usr/local/bin/sing-box
           sing-box version
 
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
       - name: Collect, test and publish
-        env:
-          GITHUB_OUTPUT: ${{ github.output }}
         run: python -m engine.main
 
       - name: Commit generated output
