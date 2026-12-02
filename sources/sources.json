@@ -38,7 +38,7 @@
     {
       "name": "Epodonios v2ray-configs",
       "url": "https://raw.githubusercontent.com/Epodonios/v2ray-configs/refs/heads/main/Sub1.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "MatinGhanbari super-sub",
