@@ -394,17 +394,41 @@ def main():
     if not fetched:
         raise RuntimeError("All enabled sources failed or returned no supported configurations")
 
-    unique = {}
-    for uri in fetched:
-        if not URI_RE.fullmatch(uri):
-            continue
-        try:
-            key = identity(uri)
-        except Exception:
-            continue
-        unique.setdefault(key, uri)
+    # Deduplicate while retaining source buckets, then round-robin them.
+    # This prevents the first high-volume feed from starving every later source.
+    seen = set()
+    source_buckets = []
+    for items in fetched_by_source:
+        bucket = []
+        for raw_uri in (items or []):
+            uri = clean_uri(raw_uri)
+            if not URI_RE.fullmatch(uri):
+                continue
+            try:
+                key = identity(uri)
+            except Exception:
+                continue
+            if key not in seen:
+                seen.add(key)
+                bucket.append(uri)
+        if bucket:
+            source_buckets.append(bucket)
+
     max_candidates = int(settings.get("max_candidates", 1600))
-    candidates = list(unique.values())[:max_candidates]
+    candidates = []
+    positions = [0] * len(source_buckets)
+    while len(candidates) < max_candidates:
+        added_this_round = False
+        for bucket_index, bucket in enumerate(source_buckets):
+            position = positions[bucket_index]
+            if position < len(bucket):
+                candidates.append(bucket[position])
+                positions[bucket_index] += 1
+                added_this_round = True
+                if len(candidates) >= max_candidates:
+                    break
+        if not added_this_round:
+            break
     if not candidates:
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
