@@ -78,6 +78,11 @@
     "probe_timeout_seconds": 7,
     "concurrency": 20,
     "germany_weight": 4,
-    "other_flag_weight": 1
+    "other_flag_weight": 1,
+    "probe_urls": [
+      "https://www.gstatic.com/generate_204",
+      "https://cp.cloudflare.com/generate_204",
+      "https://www.google.com/generate_204"
+    ]
   }
 }
