@@ -1,6 +1,14 @@
 name: ZERYNX Pool Update
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "engine/**"
+      - "sources/**"
+      - "tests/**"
+      - "requirements.txt"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
