@@ -53,10 +53,12 @@ class EngineTests(unittest.TestCase):
             subprocess.CompletedProcess(args=["curl"], returncode=28, stdout="", stderr="timeout"),
             subprocess.CompletedProcess(args=["curl"], returncode=0, stdout="204", stderr=""),
         ]
-        with patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}), \\
-             patch("engine.main.subprocess.Popen") as popen, \\
-             patch("engine.main.socket.create_connection"), \\
-             patch("engine.main.subprocess.run", side_effect=completed):
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main.subprocess.run", side_effect=completed),
+        ):
             popen.return_value.poll.return_value = None
             latency, outcome = probe(
                 "vless://id@example.com:443", 7,
