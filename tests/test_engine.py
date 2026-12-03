@@ -200,7 +200,7 @@ proxy-groups:
                 ["https://one.invalid/generate_204"], rounds=3, required_successes=2,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "preflight_no_connect")
+            self.assertEqual(outcome, "preflight_timeout")
             popen.assert_not_called()
 
     def test_probe_stops_after_two_failed_rounds_when_two_successes_are_required(self):
