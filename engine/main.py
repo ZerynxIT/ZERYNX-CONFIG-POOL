@@ -12,9 +12,10 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit, quote
+from urllib.parse import parse_qs, unquote, urlsplit, quote, urlencode
 
 import requests
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "sources" / "sources.json"
@@ -28,12 +29,224 @@ FLAGS = [
     ("🇨🇦", 1), ("🇯🇵", 1), ("🇸🇬", 1), ("🇰🇷", 1), ("🇵🇱", 1),
     ("🇮🇹", 1), ("🇪🇸", 1), ("🇨🇿", 1), ("🇧🇪", 1), ("🇨🇱", 1),
 ]
-URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic)://[^\s\"'<>]+")
+URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|ssr|hysteria|hysteria2|hy2|tuic|anytls|shadowtls|snell|socks|socks4|socks5|http|https|ssh)://[^\s\"<>]+")
 
 
 def load_settings():
     data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     return data["sources"], data.get("settings", {})
+
+
+
+def extract_configurations(content, depth=0):
+    """Extract share links from plain text, Base64, Clash YAML and sing-box JSON."""
+    if depth > 3 or not content:
+        return []
+    value = html.unescape(str(content)).lstrip("\ufeff")
+    found = [clean_uri(item) for item in URI_RE.findall(value)]
+    if found:
+        return list(dict.fromkeys(found))
+    try:
+        parsed = yaml.safe_load(value)
+    except Exception:
+        parsed = None
+    if isinstance(parsed, dict):
+        result = []
+        proxies = parsed.get("proxies") or []
+        if isinstance(proxies, list):
+            for proxy in proxies:
+                uri = clash_proxy_to_uri(proxy)
+                if uri:
+                    result.append(uri)
+        for outbound in parsed.get("outbounds") or []:
+            uri = singbox_outbound_to_uri(outbound)
+            if uri:
+                result.append(uri)
+        if result:
+            return list(dict.fromkeys(result))
+    compact = re.sub(r"\s+", "", value)
+    if len(compact) >= 16 and re.fullmatch(r"[A-Za-z0-9_+/=-]+", compact):
+        try:
+            decoded = base64.b64decode(compact + "=" * (-len(compact) % 4), altchars=b"-_", validate=False)
+            decoded_text = decoded.decode("utf-8-sig", errors="ignore")
+            if decoded_text and decoded_text != value:
+                return extract_configurations(decoded_text, depth + 1)
+        except Exception:
+            pass
+    return []
+
+
+def clash_proxy_to_uri(proxy):
+    if not isinstance(proxy, dict):
+        return None
+    kind = str(proxy.get("type") or "").lower()
+    host, port = proxy.get("server"), proxy.get("port")
+    name = quote(str(proxy.get("name") or "proxy"))
+    if not host or not port:
+        return None
+    q = {}
+    def add(key, val):
+        if val is not None and val != "":
+            q[key] = val
+    tls = bool(proxy.get("tls"))
+    sni = proxy.get("servername") or proxy.get("sni")
+    network = str(proxy.get("network") or "tcp").lower()
+    if kind == "vmess":
+        data = {"v":"2","ps":str(proxy.get("name") or "proxy"),"add":host,"port":str(port),
+                "id":proxy.get("uuid") or proxy.get("id") or "",
+                "aid":str(proxy.get("alterId",0)),"scy":proxy.get("cipher") or "auto",
+                "net":network,"type":"none","host":"","path":"","tls":"tls" if tls else "",
+                "sni":sni or ""}
+        ws = proxy.get("ws-opts") or {}
+        data["path"] = ws.get("path") or ""
+        data["host"] = (ws.get("headers") or {}).get("Host") or ""
+        if not data["id"]:
+            return None
+        payload = base64.urlsafe_b64encode(json.dumps(data,separators=(",",":")).encode()).decode().rstrip("=")
+        return "vmess://" + payload
+    if kind == "vless":
+        user = proxy.get("uuid") or proxy.get("id")
+        if not user:
+            return None
+        add("encryption","none")
+        add("type",network)
+        add("security","reality" if proxy.get("reality-opts") else ("tls" if tls else ""))
+        add("sni",sni)
+        add("fp",proxy.get("client-fingerprint"))
+        add("flow",proxy.get("flow"))
+        reality = proxy.get("reality-opts") or {}
+        add("pbk",reality.get("public-key"))
+        add("sid",reality.get("short-id"))
+        ws = proxy.get("ws-opts") or {}
+        add("path",ws.get("path"))
+        add("host",(ws.get("headers") or {}).get("Host"))
+        grpc = proxy.get("grpc-opts") or {}
+        add("serviceName",grpc.get("grpc-service-name"))
+        return "vless://" + quote(str(user),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "trojan":
+        password = proxy.get("password")
+        if not password:
+            return None
+        add("security","tls")
+        add("sni",sni)
+        add("type",network)
+        add("fp",proxy.get("client-fingerprint"))
+        ws = proxy.get("ws-opts") or {}
+        add("path",ws.get("path"))
+        add("host",(ws.get("headers") or {}).get("Host"))
+        return "trojan://" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind in ("ss","shadowsocks"):
+        method,password = proxy.get("cipher"),proxy.get("password")
+        if not method or password is None:
+            return None
+        auth = base64.urlsafe_b64encode((str(method)+":"+str(password)).encode()).decode().rstrip("=")
+        return "ss://" + auth + "@" + str(host) + ":" + str(port) + "#" + name
+    if kind in ("hysteria2","hy2"):
+        password = proxy.get("password") or proxy.get("auth")
+        if not password:
+            return None
+        add("sni",sni)
+        obfs = proxy.get("obfs") or {}
+        if isinstance(obfs,dict):
+            add("obfs",obfs.get("type"))
+            add("obfs-password",obfs.get("password"))
+        return "hysteria2://" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "tuic":
+        user,password = proxy.get("uuid"),proxy.get("password")
+        if not user or password is None:
+            return None
+        add("sni",sni)
+        add("congestion_control",proxy.get("congestion-controller") or "bbr")
+        add("udp_relay_mode",proxy.get("udp-relay-mode") or "native")
+        return "tuic://" + quote(str(user),safe="") + ":" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind in ("socks5","socks","http"):
+        scheme = "socks5" if kind in ("socks5","socks") else ("https" if tls else "http")
+        user,password = proxy.get("username") or "",proxy.get("password") or ""
+        auth = quote(str(user),safe="") + (":" + quote(str(password),safe="") if password else "") + "@" if user else ""
+        return scheme + "://" + auth + str(host) + ":" + str(port) + "#" + name
+    if kind == "hysteria":
+        auth = proxy.get("auth") or proxy.get("auth-str") or ""
+        add("sni",sni)
+        add("obfs",proxy.get("obfs"))
+        return "hysteria://" + quote(str(auth),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "anytls":
+        password = proxy.get("password")
+        if password:
+            add("sni",sni)
+            return "anytls://" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    return None
+
+
+def singbox_outbound_to_uri(outbound):
+    if not isinstance(outbound,dict):
+        return None
+    kind = str(outbound.get("type") or "").lower()
+    host,port = outbound.get("server"),outbound.get("server_port")
+    if not host or not port:
+        return None
+    name = quote(str(outbound.get("tag") or "proxy"))
+    tls = outbound.get("tls") or {}
+    if kind == "vmess":
+        data = {"v":"2","ps":str(outbound.get("tag") or "proxy"),"add":host,"port":str(port),
+                "id":outbound.get("uuid") or "","aid":str(outbound.get("alter_id",0)),
+                "scy":outbound.get("security") or "auto","net":(outbound.get("transport") or {}).get("type","tcp"),
+                "tls":"tls" if tls.get("enabled") else "","sni":tls.get("server_name") or ""}
+        payload = base64.urlsafe_b64encode(json.dumps(data,separators=(",",":")).encode()).decode().rstrip("=")
+        return "vmess://" + payload
+    user = outbound.get("uuid") or ""
+    password = outbound.get("password") or outbound.get("auth_str") or ""
+    q = {}
+    if kind == "vless":
+        q["encryption"]="none"
+        if outbound.get("flow"): q["flow"]=outbound["flow"]
+        if tls.get("enabled"):
+            q["security"]="reality" if (tls.get("reality") or {}).get("enabled") else "tls"
+            if tls.get("server_name"): q["sni"]=tls["server_name"]
+        reality=tls.get("reality") or {}
+        if reality.get("public_key"): q["pbk"]=reality["public_key"]
+        if reality.get("short_id"): q["sid"]=reality["short_id"]
+        scheme,auth="vless",user
+    elif kind == "trojan":
+        q["security"]="tls"
+        if tls.get("server_name"): q["sni"]=tls["server_name"]
+        scheme,auth="trojan",password
+    elif kind == "hysteria2":
+        scheme,auth="hysteria2",password
+    elif kind == "anytls":
+        scheme,auth="anytls",password
+    elif kind == "shadowtls":
+        q["version"]=outbound.get("version",3)
+        scheme,auth="shadowtls",password
+    elif kind == "hysteria":
+        scheme,auth="hysteria",outbound.get("auth_str") or password
+    elif kind == "tuic":
+        q["congestion_control"]=outbound.get("congestion_control","bbr")
+        q["udp_relay_mode"]=outbound.get("udp_relay_mode","native")
+        scheme="tuic"
+        auth=quote(str(user),safe="")+":"+quote(str(password),safe="")
+    elif kind == "shadowsocks":
+        method=outbound.get("method")
+        if not method or not password: return None
+        auth=base64.urlsafe_b64encode((str(method)+":"+str(password)).encode()).decode().rstrip("=")
+        return "ss://"+auth+"@"+str(host)+":"+str(port)+"#"+name
+    elif kind in ("socks","http"):
+        username=outbound.get("username") or ""
+        pwd=outbound.get("password") or ""
+        auth=quote(str(username),safe="")+(":"+quote(str(pwd),safe="") if pwd else "")+"@" if username else ""
+        scheme="socks5" if kind=="socks" else ("https" if tls.get("enabled") else "http")
+        return scheme+"://"+auth+str(host)+":"+str(port)+"#"+name
+    else:
+        return None
+    if not auth: return None
+    transport=outbound.get("transport") or {}
+    if transport.get("type"): q["type"]=transport["type"]
+    if transport.get("type")=="ws":
+        q["path"]=transport.get("path") or "/"
+        ws_host=(transport.get("headers") or {}).get("Host")
+        if ws_host: q["host"]=ws_host
+    if transport.get("type")=="grpc" and transport.get("service_name"):
+        q["serviceName"]=transport["service_name"]
+    return scheme+"://"+auth+"@"+str(host)+":"+str(port)+("?"+urlencode(q,doseq=True) if q else "")+"#"+name
 
 
 def fetch_source(source, settings):
@@ -57,15 +270,7 @@ def fetch_source(source, settings):
             if len(raw) > limit:
                 raise ValueError("source exceeds configured size limit")
             text = html.unescape(raw.decode("utf-8-sig", errors="replace"))
-            found = URI_RE.findall(text)
-            if not found:
-                compact = re.sub(r"\s+", "", text)
-                try:
-                    decoded = base64.b64decode(compact + "=" * (-len(compact) % 4), validate=False)
-                    candidate = decoded.decode("utf-8", errors="ignore")
-                    found = URI_RE.findall(candidate)
-                except Exception:
-                    found = []
+            found = extract_configurations(text)
             return source["name"], found, None
         except Exception as exc:
             last_error = type(exc).__name__ + ": " + str(exc)[:160]
