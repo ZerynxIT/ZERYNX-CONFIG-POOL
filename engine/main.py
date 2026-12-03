@@ -32,6 +32,13 @@ FLAGS = [
 ]
 URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|hysteria|hysteria2|hy2|tuic|anytls|shadowtls|snell|socks|socks4|socks5|http|https|ssh)://[^\s\"<>]+")
 
+APP_PROTOCOLS = {
+    # Conservative share-link intersection for each app's documented importer.
+    "NPV-TUNNEL": {"vless", "vmess", "trojan", "ss", "hysteria2", "hy2", "socks", "socks4", "socks5", "http", "https", "ssh"},
+    "V2BOX": {"vless", "vmess", "trojan", "ss", "hysteria2", "hy2", "socks", "socks4", "socks5", "ssh"},
+    "V2RAYNG": {"vless", "vmess", "trojan", "ss", "hysteria2", "hy2", "hysteria", "tuic", "socks", "socks4", "socks5", "http", "https"},
+}
+
 
 def load_settings():
     data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -719,6 +726,20 @@ def special_name_count(count):
     return 0
 
 
+
+def make_app_subscription(selected, app_name):
+    allowed = APP_PROTOCOLS[app_name]
+    compatible = [uri for uri in selected if urlsplit(uri).scheme.lower() in allowed]
+    special_count = special_name_count(len(compatible))
+    special_indices = set(random.sample(range(len(compatible)), min(special_count, len(compatible))))
+    lines = []
+    for index, uri in enumerate(compatible, start=1):
+        flag = random.choices([item[0] for item in FLAGS], weights=[item[1] for item in FLAGS], k=1)[0]
+        display = "@ZERYNXITCOMPUTER" if index - 1 in special_indices else f"ZERYNX {flag}-{index}"
+        lines.append(rename_uri(uri, display))
+    return lines
+
+
 def write_json_atomic(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -842,6 +863,10 @@ def main():
         output_lines.append(rename_uri(uri, display))
 
     content = "\n".join(output_lines) + "\n"
+    app_outputs = {
+        app: make_app_subscription(selected, app)
+        for app in APP_PROTOCOLS
+    }
     if len(output_lines) != count or len(set(selected)) != count:
         raise RuntimeError("Output integrity check failed; previous output preserved")
     if not all(URI_RE.fullmatch(line) for line in output_lines):
@@ -862,6 +887,7 @@ def main():
         "probe_timeout_budget_exhausted": timeout_budget.exhausted,
         "published": count,
         "special_names": special_count,
+        "app_compatible_counts": {app: len(lines) for app, lines in app_outputs.items()},
         "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
         "probe_workers": workers,
         "probe_rounds": rounds,
@@ -878,9 +904,19 @@ def main():
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     output_temp = OUTPUT_PATH.with_suffix(".txt.tmp")
     status_temp = STATUS_PATH.with_suffix(".json.tmp")
+    staged_app_outputs = {}
     output_temp.write_text(content, encoding="utf-8")
+    for app, lines in app_outputs.items():
+        if not lines:
+            raise RuntimeError(f"No compatible validated configs for {app}; previous outputs preserved")
+        destination = OUTPUT_PATH.parent / f"ZERYNX-CONFIG-{app}.txt"
+        temp_path = destination.with_suffix(destination.suffix + ".tmp")
+        temp_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        staged_app_outputs[destination] = temp_path
     status_temp.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(output_temp, OUTPUT_PATH)
+    for destination, temp_path in staged_app_outputs.items():
+        os.replace(temp_path, destination)
     os.replace(status_temp, STATUS_PATH)
     print(json.dumps({k: v for k, v in status.items() if k != "sources_errors"}, ensure_ascii=False))
 
