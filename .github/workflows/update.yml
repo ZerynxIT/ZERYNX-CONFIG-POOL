@@ -44,7 +44,7 @@ jobs:
       - name: Install sing-box
         run: |
           set -euo pipefail
-          VERSION="1.12.0"
+          VERSION="1.14.0"
           URL="https://github.com/SagerNet/sing-box/releases/download/v${VERSION}/sing-box-${VERSION}-linux-amd64.tar.gz"
           curl --fail --location --retry 3 --connect-timeout 15 --max-time 120 "$URL" -o /tmp/sing-box.tar.gz
           mkdir -p /tmp/sing-box
