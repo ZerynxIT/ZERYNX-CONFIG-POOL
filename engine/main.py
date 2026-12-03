@@ -573,14 +573,25 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     # A quick TCP reachability gate prevents dead TCP endpoints from consuming
     # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
     if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria", "hysteria2", "tuic"):
+        if timeout_budget is not None and not timeout_budget.begin():
+            return None, "timeout_budget_exhausted"
         try:
             with socket.create_connection(
                 (outbound["server"], int(outbound["server_port"])),
                 timeout=min(1.0, max(0.5, float(timeout) * 0.5)),
             ):
                 pass
+        except TimeoutError:
+            if timeout_budget is not None:
+                timeout_budget.finish("timeout")
+            return None, "preflight_timeout"
         except OSError:
+            if timeout_budget is not None:
+                timeout_budget.finish("unreachable")
             return None, "preflight_no_connect"
+        else:
+            if timeout_budget is not None:
+                timeout_budget.finish("ok")
 
     port = reserve_port()
     config = {
