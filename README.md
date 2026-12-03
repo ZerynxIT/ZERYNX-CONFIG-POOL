@@ -50,3 +50,15 @@ The workflow requires the default `GITHUB_TOKEN` with repository Contents write 
 ## Sources
 
 See `sources/sources.json`. Enable only public sources whose terms permit redistribution. This repository republishes selected public configurations, which may change or disappear without notice.
+
+
+## Import links for mobile clients
+
+Use the raw subscription URL that matches your app; each file contains only validated share links for protocols supported by that app's importer.
+
+- NPV Tunnel: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-NPV-TUNNEL.txt
+- V2Box: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-V2BOX.txt
+- v2rayNG: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-V2RAYNG.txt
+- Full collected share-link pool: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG.txt
+
+Add the matching URL as a subscription in the client. A client-specific list avoids showing entries the selected app cannot import.
