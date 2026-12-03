@@ -52,6 +52,14 @@ proxy-groups:
         encoded = base64.b64encode(raw.encode()).decode()
         self.assertEqual(extract_configurations(encoded), [raw])
 
+
+    def test_extract_hiddify_metadata_base64_subscription(self):
+        from engine.main import extract_configurations
+        raw = "trojan://secret@example.com:443?sni=example.com"
+        encoded = base64.b64encode(raw.encode()).decode()
+        feed = "#profile-title: ZERYNX\n#profile-update-interval: 1\n" + encoded
+        self.assertEqual(extract_configurations(feed), [raw])
+
     def test_singbox_json_outbound_conversion(self):
         from engine.main import extract_configurations
         payload = json.dumps({"outbounds": [{
