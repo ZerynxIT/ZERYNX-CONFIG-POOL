@@ -263,7 +263,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
 
     # A quick TCP reachability gate prevents dead TCP endpoints from consuming
     # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
-    if outbound.get("type") not in ("hysteria2", "tuic"):
+    if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria2", "tuic"):
         try:
             with socket.create_connection(
                 (outbound["server"], int(outbound["server_port"])),
