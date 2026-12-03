@@ -64,7 +64,7 @@ class EngineTests(unittest.TestCase):
     def test_probe_uses_fallback_and_three_independent_rounds(self):
         from engine.main import probe_detailed
         results = [
-            (None, "timeout"), (120, "ok"),
+            (None, "unreachable"), (120, "ok"),
             (100, "ok"),
             (80, "ok"),
         ]
@@ -84,6 +84,28 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(summary["successful_rounds"], 3)
             self.assertEqual(outcome, "ok_3of3")
             self.assertEqual(curl_probe.call_count, 4)
+
+    def test_probe_timeout_does_not_stack_a_fallback_timeout(self):
+        from engine.main import probe_detailed
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main._curl_probe", side_effect=[
+                (None, "timeout"), (100, "ok"), (80, "ok")
+            ]) as curl_probe,
+        ):
+            popen.return_value.poll.return_value = None
+            summary, outcome = probe_detailed(
+                "vless://id@example.com:443", 5,
+                ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
+                 "https://three.invalid/generate_204"],
+                rounds=3, required_successes=2,
+            )
+            self.assertEqual(summary["latency_ms"], 90)
+            self.assertEqual(summary["successful_rounds"], 2)
+            self.assertEqual(outcome, "ok_2of3")
+            self.assertEqual(curl_probe.call_count, 3)
 
     def test_probe_rejects_unstable_node(self):
         from engine.main import probe_detailed
