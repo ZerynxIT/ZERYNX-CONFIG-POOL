@@ -13,17 +13,21 @@ Raw output URL:
 ## Pipeline
 
 1. Fetch enabled public sources with bounded timeouts and retries.
-2. Extract supported URI configurations and decode base64 subscription feeds.
-3. Validate syntax and deduplicate endpoint identities.
+2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
+3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
 4. Test candidates concurrently through isolated sing-box SOCKS instances (up to 24 probe workers).
 5. Run three independent HTTPS probe rounds against rotating destinations, with one fallback destination per round.
 6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; select the fastest adaptive pool of 50–200.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
 
+## Format and protocol support
+
+The parser accepts plain-text URI feeds, Base64-wrapped subscriptions, Clash YAML `proxies` lists, and sing-box JSON `outbounds` for protocols that can be represented as portable share links. Supported share-link families include VLESS, VMess, Trojan, Shadowsocks, Hysteria, Hysteria2, TUIC, AnyTLS, ShadowTLS, Snell, SSH, SOCKS and HTTP(S). Unsupported or non-portable objects are skipped rather than published as broken links.
+
 ## Probe quality
 
-The engine uses three independent real-request rounds, rotating across Google and Cloudflare probe endpoints. A node must pass at least two rounds. Selection is based on median successful latency; ties prefer more successful rounds and lower jitter. The probe pool is concurrency-limited and source intake is round-robin balanced.
+The engine uses sing-box 1.14 and three independent real HTTPS request rounds, rotating across Google and Cloudflare probe endpoints. TCP preflight is used only for TCP-based protocols; Hysteria and TUIC are tested through their actual UDP-based proxy path. A node must pass at least two rounds. Selection is based on median successful latency; ties prefer more successful rounds and lower jitter. The probe pool is concurrency-limited and source intake is round-robin balanced.
 
 ## Important measurement note
 
