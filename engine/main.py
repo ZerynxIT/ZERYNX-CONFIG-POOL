@@ -11,6 +11,7 @@ import socket
 import subprocess
 import tempfile
 import time
+import threading
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit, quote, urlencode
 
@@ -527,7 +528,35 @@ def summarize_rounds(round_latencies, required_successes=2):
     }
 
 
-def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2):
+
+class TimeoutBudget:
+    """Hard per-run cap on concurrently eligible and total timed-out probe attempts."""
+    def __init__(self, limit=20):
+        self.limit = max(0, int(limit))
+        self.timeouts = 0
+        self.active = 0
+        self.lock = threading.Lock()
+
+    def begin(self):
+        with self.lock:
+            if self.timeouts + self.active >= self.limit:
+                return False
+            self.active += 1
+            return True
+
+    def finish(self, outcome):
+        with self.lock:
+            self.active = max(0, self.active - 1)
+            if outcome == "timeout":
+                self.timeouts += 1
+
+    @property
+    def exhausted(self):
+        with self.lock:
+            return self.timeouts >= self.limit
+
+
+def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2, timeout_budget=None):
     """Run independent real HTTPS probes through one isolated sing-box instance."""
     try:
         outbound = build_outbound(uri)
@@ -596,17 +625,36 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 # followed by another full-length wait: that stacked delay caused
                 # false "timeout" storms and made the whole pool run much slower.
                 # Fast connection/protocol failures may use one alternate destination.
+                budget_exhausted = False
+
+                def budgeted_probe(target):
+                    if timeout_budget is not None and not timeout_budget.begin():
+                        return None, "timeout_budget_exhausted"
+                    try:
+                        latency, error = _curl_probe(port, target, timeout_per_target)
+                    finally:
+                        if timeout_budget is not None:
+                            timeout_budget.finish(error if "error" in locals() else "probe_error")
+                    return latency, error
+
                 for round_index in range(max(1, int(rounds))):
                     target_index = round_index % len(targets)
                     target = targets[target_index]
-                    round_latency, round_error = _curl_probe(port, target, timeout_per_target)
+                    round_latency, round_error = budgeted_probe(target)
                     attempt_errors = [round_error]
+                    if round_error == "timeout_budget_exhausted":
+                        budget_exhausted = True
+                        break
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
-                        round_latency, fallback_error = _curl_probe(port, fallback, timeout_per_target)
+                        round_latency, fallback_error = budgeted_probe(fallback)
                         attempt_errors.append(fallback_error)
+                        if fallback_error == "timeout_budget_exhausted":
+                            budget_exhausted = True
                     round_latencies.append(round_latency)
                     round_errors.append(attempt_errors)
+                    if budget_exhausted:
+                        break
                     failed_rounds = sum(value is None for value in round_latencies)
                     remaining_rounds = max(1, int(rounds)) - len(round_latencies)
                     if failed_rounds > max(0, max(1, int(rounds)) - required_successes):
@@ -617,6 +665,8 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 timeout_attempts = sum(error == "timeout" for group in round_errors for error in group)
                 summary = summarize_rounds(round_latencies, required_successes)
                 if summary is None:
+                    if budget_exhausted:
+                        return None, "timeout_budget_exhausted"
                     if timeout_attempts:
                         return None, "timeout"
                     if any(value is None for value in round_latencies):
@@ -626,6 +676,8 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 summary["timeout_attempts"] = timeout_attempts
                 summary["target_count"] = len(targets)
                 outcome = "ok_3of3" if summary["successful_rounds"] == 3 else "ok_2of3"
+                if budget_exhausted:
+                    outcome = "ok_2of3"
                 return summary, outcome
             finally:
                 proc.terminate()
@@ -738,7 +790,7 @@ def main():
 
     probe_outcomes = {}
     measurements = {}
-    timeout_attempts_total = 0
+    timeout_budget = TimeoutBudget(settings.get("max_timeout_attempts", 20))
     workers = max(1, min(int(settings.get("concurrency", 24)), len(candidates)))
     rounds = max(1, int(settings.get("probe_rounds", 3)))
     required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
@@ -747,7 +799,7 @@ def main():
     targets = settings.get("probe_urls") or []
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         future_map = {
-            pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes): uri
+            pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, timeout_budget): uri
             for uri in candidates
         }
         for future in concurrent.futures.as_completed(future_map):
@@ -757,10 +809,6 @@ def main():
             except Exception:
                 summary, outcome = None, "probe_error"
             probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
-            if summary:
-                timeout_attempts_total += int(summary.get("timeout_attempts", 0))
-            elif outcome == "timeout":
-                timeout_attempts_total += 1
             if summary and summary["latency_ms"] < max_latency:
                 measurements[uri] = summary
             elif summary:
@@ -769,7 +817,7 @@ def main():
     if len(measurements) < int(settings.get("min_pool", 50)):
         raise RuntimeError(
             f"Only {len(measurements)} stable configurations; minimum is {settings.get('min_pool', 50)}. "
-            "Previous output has been preserved."
+            f"Previous output has been preserved. Timeout budget used: {timeout_budget.timeouts}/{timeout_budget.limit}."
         )
 
     # Lowest median latency wins; ties prefer more successful rounds, then lower jitter.
@@ -809,7 +857,9 @@ def main():
         "unique_candidates": len(candidates),
         "stable_under_2000ms": len(measurements),
         "probe_outcomes": probe_outcomes,
-        "probe_timeout_attempts": timeout_attempts_total,
+        "probe_timeout_attempts": timeout_budget.timeouts,
+        "probe_timeout_budget": timeout_budget.limit,
+        "probe_timeout_budget_exhausted": timeout_budget.exhausted,
         "published": count,
         "special_names": special_count,
         "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
