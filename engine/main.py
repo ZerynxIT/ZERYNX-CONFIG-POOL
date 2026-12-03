@@ -43,9 +43,8 @@ def extract_configurations(content, depth=0):
     if depth > 3 or not content:
         return []
     value = html.unescape(str(content)).lstrip("\ufeff")
-    found = [clean_uri(item) for item in URI_RE.findall(value)]
-    if found:
-        return list(dict.fromkeys(found))
+    # Parse structured formats before scanning URLs: Clash YAML contains
+    # ordinary health-check URLs that must not be mistaken for proxy nodes.
     try:
         parsed = yaml.safe_load(value)
     except Exception:
@@ -64,6 +63,9 @@ def extract_configurations(content, depth=0):
                 result.append(uri)
         if result:
             return list(dict.fromkeys(result))
+    found = [clean_uri(item) for item in URI_RE.findall(value)]
+    if found:
+        return list(dict.fromkeys(found))
     compact = re.sub(r"\s+", "", value)
     if len(compact) >= 16 and re.fullmatch(r"[A-Za-z0-9_+/=-]+", compact):
         try:
@@ -174,6 +176,21 @@ def clash_proxy_to_uri(proxy):
         if password:
             add("sni",sni)
             return "anytls://" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "shadowtls":
+        password = proxy.get("password")
+        if password:
+            add("version",proxy.get("version") or 3)
+            add("sni",sni)
+            return "shadowtls://" + quote(str(password),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "snell":
+        psk = proxy.get("psk") or proxy.get("password")
+        if psk:
+            add("version",proxy.get("version") or 3)
+            return "snell://" + quote(str(psk),safe="") + "@" + str(host) + ":" + str(port) + "?" + urlencode(q,doseq=True) + "#" + name
+    if kind == "ssh":
+        user,password = proxy.get("username") or proxy.get("user") or "root",proxy.get("password") or ""
+        auth = quote(str(user),safe="") + (":" + quote(str(password),safe="") if password else "")
+        return "ssh://" + auth + "@" + str(host) + ":" + str(port) + "#" + name
     return None
 
 
@@ -219,6 +236,14 @@ def singbox_outbound_to_uri(outbound):
         scheme,auth="shadowtls",password
     elif kind == "hysteria":
         scheme,auth="hysteria",outbound.get("auth_str") or password
+    elif kind == "snell":
+        q["version"]=outbound.get("version",3)
+        scheme,auth="snell",outbound.get("psk") or ""
+    elif kind == "ssh":
+        scheme="ssh"
+        username=outbound.get("user") or "root"
+        password=outbound.get("password") or ""
+        auth=quote(str(username),safe="")+(":"+quote(str(password),safe="") if password else "")
     elif kind == "tuic":
         q["congestion_control"]=outbound.get("congestion_control","bbr")
         q["udp_relay_mode"]=outbound.get("udp_relay_mode","native")
@@ -246,7 +271,8 @@ def singbox_outbound_to_uri(outbound):
         if ws_host: q["host"]=ws_host
     if transport.get("type")=="grpc" and transport.get("service_name"):
         q["serviceName"]=transport["service_name"]
-    return scheme+"://"+auth+"@"+str(host)+":"+str(port)+("?"+urlencode(q,doseq=True) if q else "")+"#"+name
+    separator = "@" if scheme != "ssh" else "@"
+    return scheme+"://"+auth+separator+str(host)+":"+str(port)+("?"+urlencode(q,doseq=True) if q else "")+"#"+name
 
 
 def fetch_source(source, settings):
