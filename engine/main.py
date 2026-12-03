@@ -556,6 +556,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     if not targets:
         return None, "no_probe_targets"
     round_latencies = []
+    round_errors = []
     # Give slower but viable public nodes a little more room; keep the
     # per-round ceiling bounded so one dead endpoint cannot stall the pool.
     timeout_per_target = max(1.0, min(float(timeout), 2.0))
@@ -593,10 +594,13 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                     target_index = round_index % len(targets)
                     target = targets[target_index]
                     round_latency, round_error = _curl_probe(port, target, timeout_per_target)
+                    attempt_errors = [round_error]
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
-                        round_latency, _ = _curl_probe(port, fallback, timeout_per_target)
+                        round_latency, fallback_error = _curl_probe(port, fallback, timeout_per_target)
+                        attempt_errors.append(fallback_error)
                     round_latencies.append(round_latency)
+                    round_errors.append(attempt_errors)
                     failed_rounds = sum(value is None for value in round_latencies)
                     remaining_rounds = max(1, int(rounds)) - len(round_latencies)
                     if failed_rounds > max(0, max(1, int(rounds)) - required_successes):
@@ -604,12 +608,16 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                     if failed_rounds > 0 and failed_rounds + remaining_rounds < max(1, int(rounds)) - required_successes + 1:
                         break
 
+                timeout_attempts = sum(error == "timeout" for group in round_errors for error in group)
                 summary = summarize_rounds(round_latencies, required_successes)
                 if summary is None:
+                    if timeout_attempts:
+                        return None, "timeout"
                     if any(value is None for value in round_latencies):
                         return None, "unstable"
                     return None, "unreachable"
                 summary["round_latencies_ms"] = round_latencies
+                summary["timeout_attempts"] = timeout_attempts
                 summary["target_count"] = len(targets)
                 outcome = "ok_3of3" if summary["successful_rounds"] == 3 else "ok_2of3"
                 return summary, outcome
@@ -724,6 +732,7 @@ def main():
 
     probe_outcomes = {}
     measurements = {}
+    timeout_attempts_total = 0
     workers = max(1, min(int(settings.get("concurrency", 24)), len(candidates)))
     rounds = max(1, int(settings.get("probe_rounds", 3)))
     required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
@@ -742,6 +751,10 @@ def main():
             except Exception:
                 summary, outcome = None, "probe_error"
             probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+            if summary:
+                timeout_attempts_total += int(summary.get("timeout_attempts", 0))
+            elif outcome == "timeout":
+                timeout_attempts_total += 1
             if summary and summary["latency_ms"] < max_latency:
                 measurements[uri] = summary
             elif summary:
@@ -790,6 +803,7 @@ def main():
         "unique_candidates": len(candidates),
         "stable_under_2000ms": len(measurements),
         "probe_outcomes": probe_outcomes,
+        "probe_timeout_attempts": timeout_attempts_total,
         "published": count,
         "special_names": special_count,
         "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
