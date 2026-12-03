@@ -34,6 +34,12 @@ proxies:
     password: secret
     sni: example.org
     tls: true
+proxy-groups:
+  - name: AUTO
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    proxies:
+      - test-vless
 """
         links = extract_configurations(payload)
         self.assertEqual(len(links), 2)
@@ -66,6 +72,13 @@ proxies:
         from engine.main import build_outbound
         self.assertEqual(build_outbound("hysteria://token@example.com:443")["type"], "hysteria")
         self.assertEqual(build_outbound("anytls://secret@example.com:443")["type"], "anytls")
+
+
+    def test_shadowtls_snell_and_ssh_protocols_are_buildable(self):
+        from engine.main import build_outbound
+        self.assertEqual(build_outbound("shadowtls://secret@example.com:443?version=3")["type"], "shadowtls")
+        self.assertEqual(build_outbound("snell://secret@example.com:443?version=3")["type"], "snell")
+        self.assertEqual(build_outbound("ssh://user:pass@example.com:22")["type"], "ssh")
 
     def test_special_name_thresholds(self):
         self.assertEqual(special_name_count(50), 15)
