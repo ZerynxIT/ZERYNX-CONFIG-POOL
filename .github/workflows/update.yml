@@ -76,7 +76,7 @@ jobs:
             git reset --hard origin/main
             cp /tmp/zerynx-publish/ZERYNX-CONFIG.txt output/ZERYNX-CONFIG.txt
             cp /tmp/zerynx-publish/status.json output/status.json
-            git add output/ZERYNX-CONFIG.txt output/status.json
+            git add output/ZERYNX-CONFIG*.txt output/status.json
 
             if git diff --cached --quiet; then
               echo "No output changes."
