@@ -284,6 +284,81 @@
       "name": "Free-SUB-Link | Iran scrape Iran.txt",
       "url": "https://raw.githubusercontent.com/vpnclashfa-backup/ScrapeAndCategorize/refs/heads/main/output_base64_countries/Iran.txt",
       "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub merged",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/merged",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub normal VMess",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Normal/vmess",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub normal VLESS",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Normal/vless",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub normal Reality",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Normal/reality",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub normal Trojan",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Normal/trojan",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub normal Shadowsocks",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Normal/shadowsocks",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub merged Base64",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/merged_base64",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub Base64 VMess",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Base64/vmess",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub Base64 VLESS",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Base64/vless",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub Base64 Reality",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Base64/reality",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub Base64 Trojan",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Base64/trojan",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2Hub Base64 Shadowsocks",
+      "url": "https://raw.githubusercontent.com/10ium/V2Hub3/main/Split/Base64/shadowsocks",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2RayAggregator Base64",
+      "url": "https://raw.githubusercontent.com/10ium/V2RayAggregator/refs/heads/master/Eternity",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | DiDiten HiN normal mix",
+      "url": "https://raw.githubusercontent.com/DiDiten/HiN-VPN/main/subscription/normal/mix",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | DiDiten HiN Base64 mix",
+      "url": "https://raw.githubusercontent.com/DiDiten/HiN-VPN/main/subscription/base64/mix",
+      "enabled": true
     }
   ],
   "settings": {
