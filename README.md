@@ -62,3 +62,7 @@ Use the raw subscription URL that matches your app; each file contains only vali
 - Full collected share-link pool: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG.txt
 
 Add the matching URL as a subscription in the client. A client-specific list avoids showing entries the selected app cannot import.
+
+## Timeout protection
+
+Each workflow run has a hard budget of 20 actual timeout events across TCP preflight and HTTPS proxy probes. At most 20 timeout-prone attempts can be in flight or consumed; once the budget is used, new probe attempts stop. If enough validated nodes remain, the run publishes the partial healthy pool; otherwise the previous published files are preserved. Connection-refused and protocol errors are reported separately and are not mislabeled as timeouts.
