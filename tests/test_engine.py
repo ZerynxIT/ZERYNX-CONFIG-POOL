@@ -225,6 +225,23 @@ proxy-groups:
             self.assertEqual(curl_probe.call_count, 2)
 
 
+
+    def test_app_subscription_protocol_filtering(self):
+        from engine.main import make_app_subscription
+        selected = [
+            "vless://id@example.com:443?security=tls",
+            "hysteria2://pass@example.net:443",
+            "anytls://pass@example.org:443",
+            "ssh://root@example.io:22",
+        ]
+        npv = make_app_subscription(selected, "NPV-TUNNEL")
+        v2box = make_app_subscription(selected, "V2BOX")
+        v2rayng = make_app_subscription(selected, "V2RAYNG")
+        self.assertEqual(len(npv), 3)
+        self.assertEqual(len(v2box), 3)
+        self.assertEqual(len(v2rayng), 2)
+        self.assertTrue(all(URI_RE.fullmatch(uri) for uri in npv + v2box + v2rayng))
+
     def test_timeout_budget_stops_after_limit(self):
         from engine.main import probe_detailed, TimeoutBudget
         budget = TimeoutBudget(1)
