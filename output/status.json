@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-03T12:09:36Z",
-  "sources_enabled": 14,
+  "updated_at_utc": "2026-12-03T12:26:40Z",
+  "sources_enabled": 15,
   "sources_failed": 1,
   "sources_errors": [
     {
@@ -9,16 +9,16 @@
       "error": "ValueError: source exceeds configured size limit"
     }
   ],
-  "fetched_entries": 16443,
+  "fetched_entries": 16394,
   "unique_candidates": 1600,
-  "stable_under_2000ms": 463,
+  "stable_under_2000ms": 460,
   "probe_outcomes": {
-    "unstable": 1062,
-    "ok_3of3": 420,
+    "unstable": 1066,
+    "ok_3of3": 408,
+    "ok_2of3": 54,
     "startup_failed": 62,
-    "ok_2of3": 46,
     "invalid_config": 10,
-    "over_limit": 3
+    "over_limit": 2
   },
   "published": 200,
   "special_names": 55,
@@ -26,9 +26,9 @@
   "probe_workers": 24,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 39,
-  "latency_max_ms": 316,
-  "selected_median_latency_ms": 213,
-  "selected_successful_rounds": 586,
-  "selected_jitter_median_ms": 26
+  "latency_min_ms": 40,
+  "latency_max_ms": 324,
+  "selected_median_latency_ms": 229,
+  "selected_successful_rounds": 577,
+  "selected_jitter_median_ms": 31
 }
