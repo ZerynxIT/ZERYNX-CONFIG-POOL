@@ -242,6 +242,27 @@ proxy-groups:
         self.assertEqual(len(v2rayng), 2)
         self.assertTrue(all(URI_RE.fullmatch(uri) for uri in npv + v2box + v2rayng))
 
+
+    def test_timeout_budget_also_caps_tcp_preflight_timeouts(self):
+        from engine.main import probe_detailed, TimeoutBudget
+        budget = TimeoutBudget(1)
+        with (
+            patch("engine.main.build_outbound", return_value={
+                "type": "vless", "tag": "proxy", "server": "dead.example", "server_port": 443
+            }),
+            patch("engine.main.socket.create_connection", side_effect=TimeoutError("timed out")) as connect,
+        ):
+            _, first = probe_detailed(
+                "vless://id@dead.example:443", 2.2, timeout_budget=budget
+            )
+            _, second = probe_detailed(
+                "vless://id@dead.example:443", 2.2, timeout_budget=budget
+            )
+            self.assertEqual(first, "preflight_timeout")
+            self.assertEqual(second, "timeout_budget_exhausted")
+            self.assertEqual(budget.timeouts, 1)
+            self.assertEqual(connect.call_count, 1)
+
     def test_timeout_budget_stops_after_limit(self):
         from engine.main import probe_detailed, TimeoutBudget
         budget = TimeoutBudget(1)
