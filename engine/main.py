@@ -29,7 +29,7 @@ FLAGS = [
     ("🇨🇦", 1), ("🇯🇵", 1), ("🇸🇬", 1), ("🇰🇷", 1), ("🇵🇱", 1),
     ("🇮🇹", 1), ("🇪🇸", 1), ("🇨🇿", 1), ("🇧🇪", 1), ("🇨🇱", 1),
 ]
-URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|ssr|hysteria|hysteria2|hy2|tuic|anytls|shadowtls|snell|socks|socks4|socks5|http|https|ssh)://[^\s\"<>]+")
+URI_RE = re.compile(r"(?i)(?:vless|vmess|trojan|ss|hysteria|hysteria2|hy2|tuic|anytls|shadowtls|snell|socks|socks4|socks5|http|https|ssh)://[^\s\"<>]+")
 
 
 def load_settings():
@@ -359,7 +359,21 @@ def build_outbound(uri):
         except Exception:
             pass
     outbound = {"tag": "proxy", "server": host, "server_port": port}
-    if scheme == "vless":
+    if scheme in ("socks", "socks4", "socks5"):
+        outbound.update({"type": "socks", "version": "4" if scheme == "socks4" else "5"})
+        if user:
+            outbound["username"] = user
+        if password:
+            outbound["password"] = password
+    elif scheme in ("http", "https"):
+        outbound.update({"type": "http"})
+        if user:
+            outbound["username"] = user
+        if password:
+            outbound["password"] = password
+        if scheme == "https":
+            outbound["tls"] = {"enabled": True, "server_name": (query.get("sni") or [host])[0]}
+    elif scheme == "vless":
         outbound.update({"type": "vless", "uuid": user})
         flow = (query.get("flow") or [""])[0]
         if flow:
@@ -372,6 +386,22 @@ def build_outbound(uri):
         outbound.update({"type": "hysteria2", "password": password or user})
         if query.get("obfs"):
             outbound["obfs"] = {"type": query["obfs"][0], "password": (query.get("obfs-password") or [""])[0]}
+    elif scheme == "hysteria":
+        outbound.update({"type": "hysteria", "auth_str": password or user})
+        if query.get("obfs"):
+            outbound["obfs"] = query["obfs"][0]
+    elif scheme == "anytls":
+        outbound.update({"type": "anytls", "password": password or user})
+    elif scheme == "shadowtls":
+        outbound.update({"type": "shadowtls", "password": password or user,
+                         "version": int((query.get("version") or ["3"])[0])})
+    elif scheme == "snell":
+        outbound.update({"type": "snell", "psk": password or user,
+                         "version": int((query.get("version") or ["3"])[0])})
+    elif scheme == "ssh":
+        outbound.update({"type": "ssh", "user": user or "root"})
+        if password:
+            outbound["password"] = password
     elif scheme == "tuic":
         outbound.update({
             "type": "tuic", "uuid": user, "password": password,
@@ -382,7 +412,7 @@ def build_outbound(uri):
         raise ValueError("unsupported protocol")
     security = (query.get("security") or [""])[0].lower()
     sni = (query.get("sni") or query.get("peer") or [""])[0]
-    if security in ("tls", "reality") or scheme in ("trojan", "hysteria2", "hy2", "tuic"):
+    if security in ("tls", "reality") or scheme in ("trojan", "hysteria", "hysteria2", "hy2", "tuic", "anytls", "shadowtls"):
         tls = {"enabled": True, "server_name": sni or host}
         insecure = (query.get("allowInsecure") or query.get("insecure") or [""])[0]
         if insecure in ("1", "true"):
@@ -401,7 +431,7 @@ def build_outbound(uri):
             }
         outbound["tls"] = tls
     net = (query.get("type") or query.get("network") or ["tcp"])[0].lower()
-    if net in ("ws", "grpc", "httpupgrade"):
+    if net in ("ws", "grpc", "httpupgrade", "http"):
         transport = {"type": net}
         if net == "ws":
             transport["path"] = (query.get("path") or ["/"])[0]
@@ -435,7 +465,13 @@ def _curl_probe(port, target, timeout):
     except subprocess.TimeoutExpired:
         return None, "timeout"
     elapsed = max(1, round((time.monotonic() - started) * 1000))
-    if result.returncode == 0 and result.stdout.strip() in ("200", "204", "301", "302"):
+    # Any valid HTTP response proves the proxy path reached the destination;
+    # 403/404/5xx are destination responses, not proxy-connectivity failures.
+    try:
+        status_code = int(result.stdout.strip())
+    except (TypeError, ValueError):
+        status_code = 0
+    if result.returncode == 0 and 100 <= status_code <= 599:
         return elapsed, "ok"
     return None, "timeout" if result.returncode == 28 else "unreachable"
 
@@ -468,7 +504,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
 
     # A quick TCP reachability gate prevents dead TCP endpoints from consuming
     # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
-    if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria2", "tuic"):
+    if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria", "hysteria2", "tuic"):
         try:
             with socket.create_connection(
                 (outbound["server"], int(outbound["server_port"])),
@@ -496,7 +532,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     round_latencies = []
     # Give slower but viable public nodes a little more room; keep the
     # per-round ceiling bounded so one dead endpoint cannot stall the pool.
-    timeout_per_target = max(1.0, min(float(timeout), 2.2))
+    timeout_per_target = max(1.0, min(float(timeout), 2.0))
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
