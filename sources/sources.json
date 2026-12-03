@@ -359,6 +359,61 @@
       "name": "Free-SUB-Link | DiDiten HiN Base64 mix",
       "url": "https://raw.githubusercontent.com/DiDiten/HiN-VPN/main/subscription/base64/mix",
       "enabled": true
+    },
+    {
+      "name": "morpheusadam v2ray-config all",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/all.txt",
+      "enabled": true
+    },
+    {
+      "name": "shahin8920 Free-Configs URI",
+      "url": "https://raw.githubusercontent.com/shahin8920/Free-Configs/main/all/configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "shahin8920 Free-Configs Base64",
+      "url": "https://raw.githubusercontent.com/shahin8920/Free-Configs/main/all/configs_base64.txt",
+      "enabled": true
+    },
+    {
+      "name": "shahin8920 Free-Configs Clash YAML",
+      "url": "https://raw.githubusercontent.com/shahin8920/Free-Configs/main/all/clash.yaml",
+      "enabled": true
+    },
+    {
+      "name": "shahin8920 Free-Configs sing-box JSON",
+      "url": "https://raw.githubusercontent.com/shahin8920/Free-Configs/main/all/singbox.json",
+      "enabled": true
+    },
+    {
+      "name": "Alirewa v2ray-configs config",
+      "url": "https://raw.githubusercontent.com/Alirewa/v2ray-configs/main/config.txt",
+      "enabled": true
+    },
+    {
+      "name": "Alirewa v2ray-configs sub1",
+      "url": "https://raw.githubusercontent.com/Alirewa/v2ray-configs/main/sub1.txt",
+      "enabled": true
+    },
+    {
+      "name": "MohammadBahemmat V2ray-Collector tested",
+      "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/Tested.txt",
+      "enabled": true
+    },
+    {
+      "name": "MohammadBahemmat V2ray-Collector all servers",
+      "url": "https://raw.githubusercontent.com/MohammadBahemmat/V2ray-Collector/main/all_servers.txt",
+      "enabled": true
+    },
+    {
+      "name": "liMilCo v2r all configs",
+      "url": "https://raw.githubusercontent.com/liMilCo/v2r/main/all_configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "liMilCo v2r best",
+      "url": "https://raw.githubusercontent.com/liMilCo/v2r/main/best.txt",
+      "enabled": true
     }
   ],
   "settings": {
