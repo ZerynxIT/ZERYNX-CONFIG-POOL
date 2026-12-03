@@ -79,6 +79,211 @@
       "name": "0xRadikal fast configs",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt",
       "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | multi-proxy-config-fetcher proxy_configs.txt",
+      "url": "https://raw.githubusercontent.com/10ium/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_proxy_configs.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_proxy_configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_1.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_2.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_2.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_3.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_3.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_4.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_4.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_2.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_2.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_3.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_3.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | MahsaFreeConfig sub_4.txt",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_4.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2RayAggregator Eternity.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2RayAggregator/refs/heads/master/Eternity.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | CollectorLite vmess_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/vmess_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | CollectorLite ss_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/ss_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | CollectorLite trojan_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/trojan_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | CollectorLite vless_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/vless_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | CollectorLite mixed_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollectorLite/main/mixed_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_vmess_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_vmess_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_ss_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_ss_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_trojan_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_trojan_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_vless_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_vless_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium_mixed_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium_mixed_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Collector vmess_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollector/main/vmess_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Collector ss_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollector/main/ss_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Collector trojan_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollector/main/trojan_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Collector vless_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollector/main/vless_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Collector mixed_iran.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2rayCollector/main/mixed_iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium-V2rayCollector-mixed.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium-V2rayCollector-mixed.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium-V2rayCollector-ss.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium-V2rayCollector-ss.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium-V2rayCollector-trojan.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium-V2rayCollector-trojan.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium-V2rayCollector-vless.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium-V2rayCollector-vless.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Base64 10ium-V2rayCollector-vmess.txt",
+      "url": "https://raw.githubusercontent.com/10ium/base64-encoder/main/encoded/10ium-V2rayCollector-vmess.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config main / All_Configs_Sub.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_Sub.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config main / All_Configs_base64_Sub.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vmess.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vmess.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vless.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vless.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / trojan.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / ss.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / tuic.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/tuic.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / hysteria2.txt",
+      "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/hysteria2.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | multi-proxy-config-fetcher proxy_configs.txt",
+      "url": "https://raw.githubusercontent.com/DiDiten/multi-proxy-config-fetcher/refs/heads/main/configs/proxy_configs.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Iran scrape Iran.txt",
+      "url": "https://raw.githubusercontent.com/vpnclashfa-backup/ScrapeAndCategorize/refs/heads/main/output_configs/Iran.txt",
+      "enabled": true
+    },
+    {
+      "name": "Free-SUB-Link | Iran scrape Iran.txt",
+      "url": "https://raw.githubusercontent.com/vpnclashfa-backup/ScrapeAndCategorize/refs/heads/main/output_base64_countries/Iran.txt",
+      "enabled": true
     }
   ],
   "settings": {
