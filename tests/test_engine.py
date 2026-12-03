@@ -107,6 +107,44 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(outcome, "ok_2of3")
             self.assertEqual(curl_probe.call_count, 3)
 
+    def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
+        from engine.main import probe_detailed
+        with (
+            patch("engine.main.build_outbound", return_value={
+                "type": "vless", "tag": "proxy", "server": "dead.example", "server_port": 443
+            }),
+            patch("engine.main.socket.create_connection", side_effect=TimeoutError("connect timed out")),
+            patch("engine.main.subprocess.Popen") as popen,
+        ):
+            summary, outcome = probe_detailed(
+                "vless://id@dead.example:443", 2.2,
+                ["https://one.invalid/generate_204"], rounds=3, required_successes=2,
+            )
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "preflight_no_connect")
+            popen.assert_not_called()
+
+    def test_probe_stops_after_two_failed_rounds_when_two_successes_are_required(self):
+        from engine.main import probe_detailed
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "hysteria2", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main._curl_probe", side_effect=[
+                (None, "timeout"), (None, "timeout"), (90, "ok")
+            ]) as curl_probe,
+        ):
+            popen.return_value.poll.return_value = None
+            summary, outcome = probe_detailed(
+                "hysteria2://pass@example.com:443", 2.2,
+                ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
+                 "https://three.invalid/generate_204"],
+                rounds=3, required_successes=2,
+            )
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "unstable")
+            self.assertEqual(curl_probe.call_count, 2)
+
     def test_probe_rejects_unstable_node(self):
         from engine.main import probe_detailed
         with (
