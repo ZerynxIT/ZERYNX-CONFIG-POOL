@@ -1,34 +1,38 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-03T12:26:40Z",
-  "sources_enabled": 15,
-  "sources_failed": 1,
+  "updated_at_utc": "2026-12-03T12:40:19Z",
+  "sources_enabled": 56,
+  "sources_failed": 2,
   "sources_errors": [
+    {
+      "source": "Free-SUB-Link | V2ray-Config main / All_Configs_base64_Sub.txt",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt"
+    },
     {
       "source": "shabane kamaji merged",
       "error": "ValueError: source exceeds configured size limit"
     }
   ],
-  "fetched_entries": 16394,
+  "fetched_entries": 198365,
   "unique_candidates": 1600,
-  "stable_under_2000ms": 460,
+  "stable_under_2000ms": 146,
   "probe_outcomes": {
-    "unstable": 1066,
-    "ok_3of3": 408,
-    "ok_2of3": 54,
-    "startup_failed": 62,
-    "invalid_config": 10,
-    "over_limit": 2
+    "preflight_no_connect": 676,
+    "startup_failed": 59,
+    "invalid_config": 59,
+    "unstable": 660,
+    "ok_3of3": 124,
+    "ok_2of3": 22
   },
-  "published": 200,
+  "published": 146,
   "special_names": 55,
   "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
   "probe_workers": 24,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
   "latency_min_ms": 40,
-  "latency_max_ms": 324,
-  "selected_median_latency_ms": 229,
-  "selected_successful_rounds": 577,
-  "selected_jitter_median_ms": 31
+  "latency_max_ms": 1880,
+  "selected_median_latency_ms": 327,
+  "selected_successful_rounds": 416,
+  "selected_jitter_median_ms": 33
 }
