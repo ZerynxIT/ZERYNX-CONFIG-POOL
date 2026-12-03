@@ -10,6 +10,63 @@ from engine.main import (
 
 
 class EngineTests(unittest.TestCase):
+
+    def test_extract_clash_yaml_proxy_types(self):
+        from engine.main import extract_configurations
+        payload = """
+proxies:
+  - name: test-vless
+    type: vless
+    server: example.com
+    port: 443
+    uuid: 11111111-1111-4111-8111-111111111111
+    tls: true
+    servername: example.com
+    network: ws
+    ws-opts:
+      path: /ws
+      headers:
+        Host: example.com
+  - name: test-trojan
+    type: trojan
+    server: example.org
+    port: 443
+    password: secret
+    sni: example.org
+    tls: true
+"""
+        links = extract_configurations(payload)
+        self.assertEqual(len(links), 2)
+        self.assertTrue(links[0].startswith("vless://"))
+        self.assertTrue(links[1].startswith("trojan://"))
+
+    def test_extract_base64_subscription(self):
+        from engine.main import extract_configurations
+        raw = "vless://11111111-1111-4111-8111-111111111111@example.com:443?security=tls"
+        encoded = base64.b64encode(raw.encode()).decode()
+        self.assertEqual(extract_configurations(encoded), [raw])
+
+    def test_singbox_json_outbound_conversion(self):
+        from engine.main import extract_configurations
+        payload = json.dumps({"outbounds": [{
+            "type": "vless", "tag": "node", "server": "example.com",
+            "server_port": 443, "uuid": "11111111-1111-4111-8111-111111111111",
+            "tls": {"enabled": True, "server_name": "example.com"}
+        }]})
+        links = extract_configurations(payload)
+        self.assertEqual(len(links), 1)
+        self.assertTrue(links[0].startswith("vless://"))
+
+    def test_http_and_socks_protocols_are_buildable(self):
+        from engine.main import build_outbound
+        self.assertEqual(build_outbound("socks5://user:pass@example.com:1080")["type"], "socks")
+        self.assertEqual(build_outbound("http://user:pass@example.com:8080")["type"], "http")
+
+    def test_hysteria_and_anytls_protocols_are_buildable(self):
+        from engine.main import build_outbound
+        self.assertEqual(build_outbound("hysteria://token@example.com:443")["type"], "hysteria")
+        self.assertEqual(build_outbound("anytls://secret@example.com:443")["type"], "anytls")
+
     def test_special_name_thresholds(self):
         self.assertEqual(special_name_count(50), 15)
         self.assertEqual(special_name_count(69), 15)
