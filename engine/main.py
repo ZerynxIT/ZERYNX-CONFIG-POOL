@@ -639,9 +639,12 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                         return None, "timeout_budget_exhausted"
                     try:
                         latency, error = _curl_probe(port, target, timeout_per_target)
-                    finally:
+                    except Exception:
                         if timeout_budget is not None:
-                            timeout_budget.finish(error if "error" in locals() else "probe_error")
+                            timeout_budget.finish("probe_error")
+                        raise
+                    if timeout_budget is not None:
+                        timeout_budget.finish(error)
                     return latency, error
 
                 for round_index in range(max(1, int(rounds))):
