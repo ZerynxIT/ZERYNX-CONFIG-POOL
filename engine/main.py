@@ -219,13 +219,14 @@ def reserve_port():
 
 def _curl_probe(port, target, timeout):
     started = time.monotonic()
+    connect_timeout = min(1.5, max(0.5, float(timeout) * 0.7))
     try:
         result = subprocess.run([
             "curl", "--silent", "--show-error", "--output", "/dev/null",
-            "--write-out", "%{http_code}", "--connect-timeout", "2",
+            "--write-out", "%{http_code}", "--connect-timeout", str(connect_timeout),
             "--max-time", str(timeout), "--socks5-hostname",
             f"127.0.0.1:{port}", target,
-        ], capture_output=True, text=True, timeout=timeout + 1)
+        ], capture_output=True, text=True, timeout=float(timeout) + 1)
     except subprocess.TimeoutExpired:
         return None, "timeout"
     elapsed = max(1, round((time.monotonic() - started) * 1000))
@@ -259,6 +260,19 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
         outbound = build_outbound(uri)
     except Exception:
         return None, "invalid_config"
+
+    # A quick TCP reachability gate prevents dead TCP endpoints from consuming
+    # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
+    if outbound.get("type") not in ("hysteria2", "tuic"):
+        try:
+            with socket.create_connection(
+                (outbound["server"], int(outbound["server_port"])),
+                timeout=min(1.0, max(0.5, float(timeout) * 0.5)),
+            ):
+                pass
+        except OSError:
+            return None, "preflight_no_connect"
+
     port = reserve_port()
     config = {
         "log": {"level": "error"},
@@ -277,7 +291,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     round_latencies = []
     # Give slower but viable public nodes a little more room; keep the
     # per-round ceiling bounded so one dead endpoint cannot stall the pool.
-    timeout_per_target = max(2, min(int(timeout), 7))
+    timeout_per_target = max(1.0, min(float(timeout), 2.2))
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
@@ -316,6 +330,12 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                         fallback = targets[(target_index + 1) % len(targets)]
                         round_latency, _ = _curl_probe(port, fallback, timeout_per_target)
                     round_latencies.append(round_latency)
+                    failed_rounds = sum(value is None for value in round_latencies)
+                    remaining_rounds = max(1, int(rounds)) - len(round_latencies)
+                    if failed_rounds > max(0, max(1, int(rounds)) - required_successes):
+                        break
+                    if failed_rounds > 0 and failed_rounds + remaining_rounds < max(1, int(rounds)) - required_successes + 1:
+                        break
 
                 summary = summarize_rounds(round_latencies, required_successes)
                 if summary is None:
@@ -441,7 +461,7 @@ def main():
     rounds = max(1, int(settings.get("probe_rounds", 3)))
     required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
     max_latency = int(settings.get("max_latency_ms", 2000))
-    timeout = int(settings.get("probe_timeout_seconds", 5))
+    timeout = float(settings.get("probe_timeout_seconds", 2.2))
     targets = settings.get("probe_urls") or []
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         future_map = {
