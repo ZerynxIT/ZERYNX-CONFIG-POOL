@@ -302,16 +302,17 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 if not ready:
                     return None, "startup_failed"
 
-                # Three rounds start at different destinations. Each round may use
-                # one fallback target, so a single blocked probe host cannot reject a node.
+                # Rotate one independent destination per round. A timeout is not
+                # followed by another full-length wait: that stacked delay caused
+                # false "timeout" storms and made the whole pool run much slower.
+                # Fast connection/protocol failures may use one alternate destination.
                 for round_index in range(max(1, int(rounds))):
-                    start = round_index % len(targets)
-                    ordered = targets[start:] + targets[:start]
-                    round_latency = None
-                    for target in ordered[:min(2, len(ordered))]:
-                        round_latency, _ = _curl_probe(port, target, timeout_per_target)
-                        if round_latency is not None:
-                            break
+                    target_index = round_index % len(targets)
+                    target = targets[target_index]
+                    round_latency, round_error = _curl_probe(port, target, timeout_per_target)
+                    if round_latency is None and round_error != "timeout" and len(targets) > 1:
+                        fallback = targets[(target_index + 1) % len(targets)]
+                        round_latency, _ = _curl_probe(port, fallback, timeout_per_target)
                     round_latencies.append(round_latency)
 
                 summary = summarize_rounds(round_latencies, required_successes)
