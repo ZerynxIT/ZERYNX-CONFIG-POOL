@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-03T12:44:40Z",
+  "updated_at_utc": "2026-12-03T12:46:26Z",
   "sources_enabled": 71,
   "sources_failed": 2,
   "sources_errors": [
@@ -15,24 +15,26 @@
   ],
   "fetched_entries": 207565,
   "unique_candidates": 1600,
-  "stable_under_2000ms": 147,
+  "stable_under_2000ms": 148,
   "probe_outcomes": {
     "invalid_config": 63,
-    "preflight_no_connect": 680,
-    "startup_failed": 71,
-    "unstable": 639,
-    "ok_3of3": 122,
-    "ok_2of3": 25
+    "preflight_no_connect": 675,
+    "startup_failed": 72,
+    "unstable": 477,
+    "ok_3of3": 110,
+    "timeout": 165,
+    "ok_2of3": 38
   },
-  "published": 147,
+  "probe_timeout_attempts": 198,
+  "published": 148,
   "special_names": 55,
   "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
   "probe_workers": 24,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 73,
-  "latency_max_ms": 1729,
-  "selected_median_latency_ms": 429,
-  "selected_successful_rounds": 416,
-  "selected_jitter_median_ms": 48
+  "latency_min_ms": 34,
+  "latency_max_ms": 1479,
+  "selected_median_latency_ms": 352,
+  "selected_successful_rounds": 406,
+  "selected_jitter_median_ms": 40
 }
