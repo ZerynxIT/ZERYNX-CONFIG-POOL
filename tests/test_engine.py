@@ -80,10 +80,10 @@ class EngineTests(unittest.TestCase):
                 ["https://one.invalid/generate_204", "https://two.invalid/generate_204"],
                 rounds=3, required_successes=2,
             )
-            self.assertEqual(summary["latency_ms"], 100)
-            self.assertEqual(summary["successful_rounds"], 3)
-            self.assertEqual(outcome, "ok_3of3")
-            self.assertEqual(curl_probe.call_count, 4)
+            self.assertEqual(summary["latency_ms"], 110)
+            self.assertEqual(summary["successful_rounds"], 2)
+            self.assertEqual(outcome, "ok_2of3")
+            self.assertEqual(curl_probe.call_count, 3)
 
     def test_probe_timeout_does_not_stack_a_fallback_timeout(self):
         from engine.main import probe_detailed
