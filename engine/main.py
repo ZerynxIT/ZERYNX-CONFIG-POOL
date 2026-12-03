@@ -66,7 +66,13 @@ def extract_configurations(content, depth=0):
     found = [clean_uri(item) for item in URI_RE.findall(value)]
     if found:
         return list(dict.fromkeys(found))
-    compact = re.sub(r"\s+", "", value)
+    # Hiddify-style subscriptions may prepend #profile metadata before a
+    # Base64 payload. Strip comment lines before trying the decoder.
+    payload_lines = [
+        line.strip() for line in value.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    compact = "".join(payload_lines) if payload_lines else re.sub(r"\s+", "", value)
     if len(compact) >= 16 and re.fullmatch(r"[A-Za-z0-9_+/=-]+", compact):
         try:
             decoded = base64.b64decode(compact + "=" * (-len(compact) % 4), altchars=b"-_", validate=False)
