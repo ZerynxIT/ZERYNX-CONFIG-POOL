@@ -176,6 +176,7 @@ proxy-groups:
             self.assertEqual(summary["successful_rounds"], 2)
             self.assertEqual(outcome, "ok_2of3")
             self.assertEqual(curl_probe.call_count, 3)
+            self.assertEqual(summary["timeout_attempts"], 1)
 
     def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
         from engine.main import probe_detailed
@@ -212,7 +213,7 @@ proxy-groups:
                 rounds=3, required_successes=2,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "unstable")
+            self.assertEqual(outcome, "timeout")
             self.assertEqual(curl_probe.call_count, 2)
 
     def test_probe_rejects_unstable_node(self):
@@ -230,7 +231,7 @@ proxy-groups:
                 rounds=3, required_successes=2,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "unstable")
+            self.assertEqual(outcome, "timeout")
 
 
 if __name__ == "__main__":
