@@ -224,6 +224,27 @@ proxy-groups:
             self.assertEqual(outcome, "timeout")
             self.assertEqual(curl_probe.call_count, 2)
 
+
+    def test_timeout_budget_stops_after_limit(self):
+        from engine.main import probe_detailed, TimeoutBudget
+        budget = TimeoutBudget(1)
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "hysteria2", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main._curl_probe", return_value=(None, "timeout")) as curl_probe,
+        ):
+            popen.return_value.poll.return_value = None
+            summary, outcome = probe_detailed(
+                "hysteria2://pass@example.com:443", 2.2,
+                ["https://one.invalid/generate_204", "https://two.invalid/generate_204"],
+                rounds=3, required_successes=2, timeout_budget=budget,
+            )
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "timeout_budget_exhausted")
+            self.assertEqual(budget.timeouts, 1)
+            self.assertEqual(curl_probe.call_count, 1)
+
     def test_probe_rejects_unstable_node(self):
         from engine.main import probe_detailed
         with (
