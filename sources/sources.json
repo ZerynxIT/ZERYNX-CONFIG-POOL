@@ -445,55 +445,55 @@
     {
       "name": "Delta-Kronecker batch 013",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 014",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 015",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 001",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 003",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 008",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 007",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 011",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 010",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
@@ -517,7 +517,7 @@
     {
       "name": "sevcator 5ubscrpt10 mini",
       "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 15
     },
     {
@@ -711,6 +711,36 @@
       "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub2_base64.txt",
       "priority": 2,
       "enabled": true
+    },
+    {
+      "name": "barry-far V2ray-Config Sub5",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub5.txt",
+      "enabled": true,
+      "priority": 50
+    },
+    {
+      "name": "barry-far V2ray-Config Sub6",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub6.txt",
+      "enabled": true,
+      "priority": 50
+    },
+    {
+      "name": "barry-far V2ray-Config Sub7",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub7.txt",
+      "enabled": true,
+      "priority": 50
+    },
+    {
+      "name": "BIN-Network verified VLESS catalog",
+      "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/vless.txt",
+      "enabled": true,
+      "priority": 0
+    },
+    {
+      "name": "BIN-Network verified Hysteria2 catalog",
+      "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt",
+      "enabled": true,
+      "priority": 0
     }
   ],
   "settings": {
