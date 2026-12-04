@@ -371,7 +371,7 @@
     {
       "name": "morpheusadam v2ray-config best bundle",
       "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 0
     },
     {
@@ -499,7 +499,7 @@
     {
       "name": "coldwater-10 V2ray-Config Sub7",
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub7.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 10
     },
     {
@@ -615,6 +615,18 @@
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub4.txt",
       "enabled": true,
       "priority": 50
+    },
+    {
+      "name": "BIN-Network verified catalog all.txt",
+      "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt",
+      "enabled": true,
+      "priority": 0
+    },
+    {
+      "name": "Qode curated tested nodes",
+      "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt",
+      "enabled": true,
+      "priority": 1
     }
   ],
   "settings": {
