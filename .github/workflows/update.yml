@@ -41,7 +41,7 @@ jobs:
           if path.exists():
               try:
                   data = json.loads(path.read_text(encoding="utf-8"))
-                  stamp = data.get("updated_at_utc")
+                  stamp = data.get("last_attempt_utc") or data.get("updated_at_utc")
                   if stamp:
                       updated = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
                       age = (datetime.datetime.now(datetime.timezone.utc) - updated).total_seconds()
@@ -91,7 +91,7 @@ jobs:
         run: python -m engine.main
 
       - name: Commit generated output
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
