@@ -801,6 +801,7 @@ def main():
             previous_items = []
 
     seen = set()
+    candidate_sources = {}
     previous_candidates = []
     for raw_uri in previous_items:
         uri = clean_uri(raw_uri)
@@ -813,6 +814,7 @@ def main():
         if key not in seen:
             seen.add(key)
             previous_candidates.append(uri)
+            candidate_sources[uri] = "previous-known-good"
 
     # Deduplicate fresh source buckets and preserve their configured priority.
     source_buckets = []
@@ -833,6 +835,7 @@ def main():
             if key not in seen:
                 seen.add(key)
                 bucket.append(uri)
+                candidate_sources[uri] = source.get("name", "unknown-source")
         if bucket:
             source_buckets.append(bucket)
 
@@ -857,6 +860,7 @@ def main():
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
     probe_outcomes = {}
+    source_probe_outcomes = {}
     measurements = {}
     timeout_limit = int(settings.get("max_timeout_attempts", 20))
     workers = max(1, min(int(settings.get("concurrency", 12)), len(candidates)))
@@ -883,6 +887,9 @@ def main():
                     summary, outcome = None, "probe_error"
                 tested += 1
                 probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+                source_name = candidate_sources.get(uri, "unknown-source")
+                source_counts = source_probe_outcomes.setdefault(source_name, {})
+                source_counts[outcome] = source_counts.get(outcome, 0) + 1
                 if summary and summary["latency_ms"] < max_latency:
                     measurements[uri] = summary
                 elif summary:
@@ -900,6 +907,17 @@ def main():
     timeout_budget_exhausted = timeout_attempts_total >= timeout_limit
 
     if len(measurements) < int(settings.get("min_pool", 50)):
+        print(json.dumps({
+            "stage": "probe_summary",
+            "stable": len(measurements),
+            "timeout_attempts": timeout_attempts_total,
+            "timeout_budget": timeout_limit,
+            "previous_candidates": len(previous_candidates),
+            "previous_tested": previous_tested,
+            "fresh_candidates": len(fresh_candidates),
+            "fresh_tested": fresh_tested,
+            "source_probe_outcomes": source_probe_outcomes,
+        }, ensure_ascii=False))
         raise RuntimeError(
             f"Only {len(measurements)} stable configurations; minimum is {settings.get('min_pool', 50)}. "
             f"Previous output has been preserved. HTTPS timeout budget used: {timeout_attempts_total}/{timeout_limit}."
@@ -946,6 +964,7 @@ def main():
         "unique_candidates": len(candidates),
         "stable_under_2000ms": len(measurements),
         "probe_outcomes": probe_outcomes,
+        "source_probe_outcomes": source_probe_outcomes,
         "probe_timeout_attempts": timeout_attempts_total,
         "probe_timeout_budget": timeout_limit,
         "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
