@@ -56,20 +56,20 @@ jobs:
           PY
 
       - name: Set up Python
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Install sing-box
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true'
         run: |
           set -euo pipefail
           VERSION="1.14.0"
@@ -83,15 +83,15 @@ jobs:
           sing-box version
 
       - name: Run unit tests
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true'
         run: python -m unittest discover -s tests -v
 
       - name: Collect, test and publish
-        if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
+        if: github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true'
         run: python -m engine.main
 
       - name: Commit generated output
-        if: always() && (github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true')
+        if: always() && (github.event_name != 'schedule' || steps.freshness.outputs.skip != 'true')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
