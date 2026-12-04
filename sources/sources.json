@@ -649,7 +649,8 @@
     ],
     "probe_rounds": 3,
     "min_successful_rounds": 2,
-    "max_timeout_attempts": 20
+    "max_timeout_attempts": 20,
+    "per_source_candidate_cap": 100
   },
   "subscription_links": [
     {
