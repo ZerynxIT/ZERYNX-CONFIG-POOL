@@ -17,7 +17,7 @@ Raw output URL:
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
 4. Preflight every collected candidate: measure TCP handshake latency for TCP-based protocols, keep UDP protocols for sing-box testing, and remove unreachable endpoints before the HTTPS timeout budget is used.
 5. Run five independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations; require at least four successful rounds, and immediately reject a candidate after any HTTPS timeout.
-6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results at or below 2000 ms.
+6. Require at least four successful rounds out of five with zero HTTPS timeouts, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
 
@@ -27,7 +27,7 @@ The parser accepts plain-text URI feeds, Base64-wrapped subscriptions, Clash YAM
 
 ## Probe quality
 
-The engine uses a fast TCP reachability/handshake-latency preflight across all collected candidates, then tests survivors through isolated sing-box SOCKS proxies. It runs three independent real HTTPS request rounds, rotating across Google and Cloudflare probe endpoints. Hysteria and TUIC skip TCP preflight and are tested through their actual UDP-based proxy path. A node must pass at least four of five rounds without any timeout. Timed-out nodes are rejected immediately and never retried in the same run. The published pool is strictly capped at 2000 ms and contains 50–200 nodes; runs with fewer than 50 validated nodes do not replace the last published subscription. Selection is based on median successful latency; ties prefer more successful rounds and lower jitter. The probe pool is concurrency-limited and source intake is round-robin balanced. Full validation rotates across the complete preflighted candidate pool between scheduled runs so lower-priority sources are not starved by the timeout budget.
+The engine uses a fast TCP reachability/handshake-latency preflight across all collected candidates, then tests survivors through isolated sing-box SOCKS proxies. It runs five independent real HTTPS request rounds, rotating across Cloudflare, Google and gstatic probe endpoints. Hysteria and TUIC skip TCP preflight and are tested through their actual UDP-based proxy path. A node must pass at least four of five rounds without any timeout. Timed-out nodes are rejected immediately and never retried in the same run. The published pool is strictly capped at 2000 ms and contains 50–200 nodes; runs with fewer than 50 validated nodes do not replace the last published subscription. Selection is based on median successful latency; ties prefer more successful rounds and lower jitter. The probe pool is concurrency-limited and source intake is round-robin balanced. Full validation rotates across the complete preflighted candidate pool between scheduled runs so lower-priority sources are not starved by the timeout budget.
 
 ## Important measurement note
 
