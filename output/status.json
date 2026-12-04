@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-04T16:41:35Z",
-  "last_attempt_utc": "2026-12-04T16:41:35Z",
+  "updated_at_utc": "2026-12-04T16:54:03Z",
+  "last_attempt_utc": "2026-12-04T16:54:03Z",
   "last_attempt_status": "ok",
   "sources_enabled": 127,
   "sources_failed": 5,
@@ -100,12 +100,12 @@
     },
     {
       "source": "0xRadikal verified configs",
-      "fetched_configs": 941,
+      "fetched_configs": 924,
       "fetch_error": null
     },
     {
       "source": "0xRadikal fast configs",
-      "fetched_configs": 626,
+      "fetched_configs": 655,
       "fetch_error": null
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "source": "BIN-Network verified catalog all.txt",
-      "fetched_configs": 44,
+      "fetched_configs": 30,
       "fetch_error": null
     },
     {
@@ -650,12 +650,12 @@
     },
     {
       "source": "BIN-Network verified VLESS catalog",
-      "fetched_configs": 23,
+      "fetched_configs": 12,
       "fetch_error": null
     },
     {
       "source": "BIN-Network verified Hysteria2 catalog",
-      "fetched_configs": 17,
+      "fetched_configs": 14,
       "fetch_error": null
     },
     {
@@ -664,98 +664,79 @@
       "fetch_error": null
     }
   ],
-  "fetched_entries": 381705,
-  "unique_candidates": 141580,
-  "stable_under_2000ms": 86,
+  "fetched_entries": 381689,
+  "unique_candidates": 141529,
+  "stable_under_2000ms": 124,
   "probe_outcomes": {
-    "udp_deferred": 56,
-    "tcp_reachable": 4784,
-    "preflight_no_connect": 360,
-    "invalid_config": 120,
-    "preflight_no_response": 696,
-    "unstable": 362,
+    "udp_deferred": 1,
+    "tcp_reachable": 4766,
+    "invalid_config": 141,
+    "preflight_no_connect": 393,
+    "preflight_no_response": 739,
+    "preflight_over_limit": 2,
+    "startup_failed": 35,
+    "unstable": 1006,
+    "ok_3of5": 18,
+    "timeout": 87,
     "ok_5of5": 86,
-    "timeout": 50,
-    "startup_failed": 9
+    "ok_4of5": 20
   },
   "source_probe_outcomes": {
     "previous-known-good": {
-      "udp_deferred": 8,
-      "tcp_reachable": 8
+      "udp_deferred": 1,
+      "tcp_reachable": 39
     },
     "Qode full live-node catalog": {
-      "tcp_reachable": 2634,
-      "invalid_config": 95,
-      "preflight_no_response": 3,
-      "unstable": 109,
-      "timeout": 5,
-      "startup_failed": 5
-    },
-    "morpheusadam lite bundle": {
-      "tcp_reachable": 299,
-      "preflight_no_response": 1,
-      "unstable": 116,
-      "timeout": 1,
-      "startup_failed": 3
-    },
-    "BIN-Network verified catalog all.txt": {
-      "udp_deferred": 14,
-      "tcp_reachable": 15,
-      "preflight_no_connect": 4,
-      "preflight_no_response": 2,
-      "unstable": 7,
-      "ok_5of5": 9,
-      "timeout": 13
-    },
-    "mahdibland ShadowsocksAggregator Eternity": {
-      "tcp_reachable": 166,
-      "preflight_no_response": 33,
-      "preflight_no_connect": 1,
-      "unstable": 13,
-      "timeout": 30,
-      "ok_5of5": 77
+      "tcp_reachable": 2897,
+      "invalid_config": 103,
+      "unstable": 591,
+      "timeout": 23,
+      "startup_failed": 11,
+      "ok_5of5": 1
     },
     "barry-far V2ray-Config All_Configs_Sub": {
-      "preflight_no_connect": 355,
-      "tcp_reachable": 1662,
-      "udp_deferred": 34,
-      "invalid_config": 25,
-      "preflight_no_response": 657,
-      "unstable": 117,
-      "timeout": 1,
-      "startup_failed": 1
+      "tcp_reachable": 1830,
+      "preflight_no_connect": 393,
+      "preflight_no_response": 739,
+      "invalid_config": 38,
+      "startup_failed": 24,
+      "unstable": 415,
+      "ok_3of5": 18,
+      "timeout": 64,
+      "ok_5of5": 85,
+      "ok_4of5": 20
     }
   },
-  "probe_timeout_attempts": 50,
-  "probe_timeout_budget": 50,
-  "probe_timeout_guarantee": "hard cap of 50 actual HTTPS-through-proxy probe timeouts per run; each timed-out candidate is rejected immediately and never retried; TCP preflight no-response is counted separately",
-  "preflight_no_response": 696,
-  "preflight_tcp_tested": 6016,
-  "preflight_tcp_reachable": 4784,
-  "previous_known_good_candidates": 16,
+  "probe_timeout_attempts": 300,
+  "probe_timeout_budget": 300,
+  "probe_timeout_guarantee": "hard cap of 300 actual HTTPS-through-proxy probe timeouts per run; a timeout fails only that round, and a candidate may still pass with at least three successful rounds out of five; TCP preflight no-response is counted separately",
+  "preflight_no_response": 739,
+  "preflight_tcp_tested": 6040,
+  "preflight_tcp_reachable": 4766,
+  "previous_known_good_candidates": 40,
   "previous_known_good_tested": 0,
-  "fresh_candidates_tested": 507,
-  "fresh_candidate_cursor": 507,
-  "fresh_candidate_total": 141564,
-  "fresh_preflight_cursor": 4824,
-  "fresh_preflight_candidates_selected": 4824,
+  "fresh_candidates_tested": 1252,
+  "fresh_candidate_cursor": 1759,
+  "fresh_candidate_total": 141489,
+  "fresh_preflight_cursor": 9549,
+  "fresh_preflight_candidates_selected": 4725,
   "max_preflight_candidates_per_run": 6000,
   "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
   "probe_timeout_budget_exhausted": true,
-  "published": 86,
-  "special_names": 40,
+  "published": 124,
+  "special_names": 55,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 86,
-    "V2BOX": 86,
-    "V2RAYNG": 86
+    "NPV-TUNNEL": 124,
+    "V2BOX": 124,
+    "V2RAYNG": 124
   },
-  "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; any HTTPS timeout rejects the candidate immediately; median of successful rounds",
+  "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; at least three of five HTTPS rounds must succeed; timeouts count as failed rounds; median of successful rounds",
   "probe_workers": 24,
   "probe_rounds": 5,
-  "required_successful_rounds": 4,
-  "latency_min_ms": 50,
-  "latency_max_ms": 1920,
-  "selected_median_latency_ms": 494,
-  "selected_successful_rounds": 430,
-  "selected_jitter_median_ms": 75
+  "required_successful_rounds": 3,
+  "latency_min_ms": 114,
+  "latency_max_ms": 1161,
+  "selected_median_latency_ms": 291,
+  "selected_successful_rounds": 564,
+  "selected_jitter_median_ms": 134
 }
