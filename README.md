@@ -1,6 +1,6 @@
 # ZERYNX CONFIG POOL
 
-Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 115 enabled, unique public source feeds (and growing as quality feeds are verified); no Pages, Worker, VPS, or dashboard is required.
+Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across more than 100 enabled public source feeds (and growing as quality feeds are verified); no Pages, Worker, VPS, or dashboard is required.
 
 ## Output
 
@@ -18,7 +18,7 @@ Raw output URL:
 4. Test candidates concurrently through isolated sing-box SOCKS instances (8 probe workers to reduce runner contention).
 5. Run up to three independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations, with one fallback destination for fast non-timeout failures.
 6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results at or below 2000 ms.
-7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
+7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
 
 ## Format and protocol support
@@ -82,4 +82,4 @@ Ten upstream feeds that returned 404 errors were disabled and replaced with veri
 
 ## Timeout protection
 
-Each workflow run has a hard budget of 20 actual HTTPS-through-proxy probe timeout events. TCP preflight is a separate, fast reachability filter: no-response results are counted under `preflight_no_response` and do not consume the ping-timeout budget. A candidate is stopped after its first timed-out HTTPS probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. The budget reserves capacity for in-flight requests, so concurrent probes cannot push the HTTPS timeout count above 20. Once the budget is consumed, new HTTPS probes stop. Fresh feeds are tested first by ascending `priority` tier, with a 40-candidate cap per source and round-robin intake within each tier. BIN Network and Barry-Far feeds are prioritized, followed by MahsaFreeConfig and Au1rxx. Up to 16 timeout slots are reserved for fresh feeds; a rotating sample of up to 40 previous known-good nodes can use the remaining four slots. The previous pool is a fallback sample, not the primary workload. If at least 10 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately. Source-download failures are separately reported under `sources_errors` and are not part of the 20 HTTPS-probe-timeout budget.
+Each workflow run has a hard budget of 20 actual HTTPS-through-proxy probe timeout events. TCP preflight is a separate, fast reachability filter: no-response results are counted under `preflight_no_response` and do not consume the ping-timeout budget. A candidate is stopped after its first timed-out HTTPS probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. The budget reserves capacity for in-flight requests, so concurrent probes cannot push the HTTPS timeout count above 20. Once the budget is consumed, new HTTPS probes stop. All unique candidates are ingested with no per-source cap (up to the global 5,000-candidate safety ceiling) and round-robin tested by priority tier. The previous known-good pool is rechecked first, then fresh candidates use the same shared timeout budget. Candidate work is submitted in bounded waves so candidates skipped after budget exhaustion are not falsely reported as tested. A run publishes only when at least 50 independently validated nodes remain; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately. Source-download failures are separately reported under `sources_errors` and are not part of the 20 HTTPS-probe-timeout budget.
