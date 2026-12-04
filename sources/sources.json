@@ -758,8 +758,8 @@
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 1.5,
-    "concurrency": 10,
+    "probe_timeout_seconds": 2.5,
+    "concurrency": 16,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
@@ -769,7 +769,7 @@
     ],
     "probe_rounds": 3,
     "min_successful_rounds": 2,
-    "max_timeout_attempts": 20,
+    "max_timeout_attempts": 500,
     "previous_pool_candidate_cap": 40
   },
   "subscription_links": [
