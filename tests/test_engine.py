@@ -16,7 +16,9 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("min_pool"), 50)
         self.assertEqual(settings.get("max_pool"), 200)
         self.assertEqual(settings.get("max_latency_ms"), 2000)
-        self.assertEqual(settings.get("max_timeout_attempts"), 500)
+        self.assertEqual(settings.get("max_timeout_attempts"), 150)
+        self.assertEqual(settings.get("probe_rounds"), 5)
+        self.assertEqual(settings.get("min_successful_rounds"), 4)
         self.assertGreaterEqual(settings.get("probe_timeout_seconds"), settings.get("max_latency_ms") / 1000)
 
 
@@ -198,7 +200,7 @@ proxy-groups:
             self.assertEqual(outcome, "ok_3of3")
             self.assertEqual(curl_probe.call_count, 4)
 
-    def test_one_timeout_still_allows_two_successful_independent_rounds(self):
+    def test_timeout_rejects_candidate_without_repeated_requests(self):
         from engine.main import probe_detailed
         with (
             patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
@@ -213,12 +215,11 @@ proxy-groups:
                 "vless://id@example.com:443", 5,
                 ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
                  "https://three.invalid/generate_204"],
-                rounds=3, required_successes=2,
+                rounds=5, required_successes=4,
             )
-            self.assertEqual(summary["latency_ms"], 90)
-            self.assertEqual(summary["successful_rounds"], 2)
-            self.assertEqual(outcome, "ok_2of3")
-            self.assertEqual(curl_probe.call_count, 3)
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "timeout")
+            self.assertEqual(curl_probe.call_count, 1)
 
     def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
         from engine.main import probe_detailed
