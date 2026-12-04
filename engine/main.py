@@ -790,8 +790,9 @@ def main():
     if not fetched:
         raise RuntimeError("All enabled sources failed or returned no supported configurations")
 
-    # Re-test the previous known-good pool after fresh feeds. It is a safety
-    # net when public sources temporarily return fewer usable nodes.
+    # Build a separate last-known-good batch. It is tested first with a
+    # reserved portion of the timeout budget so a stale source cannot consume
+    # the entire budget before fresh candidates get a chance.
     previous_items = []
     if OUTPUT_PATH.exists():
         try:
@@ -799,16 +800,26 @@ def main():
         except Exception:
             previous_items = []
 
-    # Deduplicate while retaining source buckets, then round-robin them.
-    # This prevents the first high-volume feed from starving every later source.
     seen = set()
+    previous_candidates = []
+    for raw_uri in previous_items:
+        uri = clean_uri(raw_uri)
+        if not URI_RE.fullmatch(uri):
+            continue
+        try:
+            key = identity(uri)
+        except Exception:
+            continue
+        if key not in seen:
+            seen.add(key)
+            previous_candidates.append(uri)
+
+    # Deduplicate fresh source buckets and preserve their configured priority.
     source_buckets = []
     prioritized_sources = sorted(
         zip(enabled, fetched_by_source),
         key=lambda pair: int(pair[0].get("priority", 100)),
     )
-    if previous_items:
-        prioritized_sources.append(({"name": "previous-known-good", "priority": 999}, previous_items))
     for source, items in prioritized_sources:
         bucket = []
         for raw_uri in (items or []):
@@ -825,54 +836,73 @@ def main():
         if bucket:
             source_buckets.append(bucket)
 
-    max_candidates = int(settings.get("max_candidates", 1600))
-    candidates = []
+    max_candidates = int(settings.get("max_candidates", 1200))
+    fresh_candidates = []
     positions = [0] * len(source_buckets)
-    while len(candidates) < max_candidates:
+    while len(fresh_candidates) < max_candidates:
         added_this_round = False
         for bucket_index, bucket in enumerate(source_buckets):
             position = positions[bucket_index]
             if position < len(bucket):
-                candidates.append(bucket[position])
+                fresh_candidates.append(bucket[position])
                 positions[bucket_index] += 1
                 added_this_round = True
-                if len(candidates) >= max_candidates:
+                if len(fresh_candidates) >= max_candidates:
                     break
         if not added_this_round:
             break
+
+    candidates = previous_candidates + fresh_candidates
     if not candidates:
         raise RuntimeError("No supported, unique configuration URIs were collected")
 
     probe_outcomes = {}
     measurements = {}
-    timeout_budget = TimeoutBudget(settings.get("max_timeout_attempts", 20))
-    workers = max(1, min(int(settings.get("concurrency", 24)), len(candidates)))
+    timeout_limit = int(settings.get("max_timeout_attempts", 20))
+    workers = max(1, min(int(settings.get("concurrency", 12)), len(candidates)))
     rounds = max(1, int(settings.get("probe_rounds", 3)))
     required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
     max_latency = int(settings.get("max_latency_ms", 2000))
-    timeout = float(settings.get("probe_timeout_seconds", 2.2))
+    timeout = float(settings.get("probe_timeout_seconds", 1.8))
     targets = settings.get("probe_urls") or []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {
-            pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, timeout_budget): uri
-            for uri in candidates
-        }
-        for future in concurrent.futures.as_completed(future_map):
-            uri = future_map[future]
-            try:
-                summary, outcome = future.result()
-            except Exception:
-                summary, outcome = None, "probe_error"
-            probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
-            if summary and summary["latency_ms"] < max_latency:
-                measurements[uri] = summary
-            elif summary:
-                probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
+
+    def run_candidate_batch(batch, budget):
+        tested = 0
+        if not batch or budget.limit <= 0:
+            return tested
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(batch))) as pool:
+            future_map = {
+                pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, budget): uri
+                for uri in batch
+            }
+            for future in concurrent.futures.as_completed(future_map):
+                uri = future_map[future]
+                try:
+                    summary, outcome = future.result()
+                except Exception:
+                    summary, outcome = None, "probe_error"
+                tested += 1
+                probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+                if summary and summary["latency_ms"] < max_latency:
+                    measurements[uri] = summary
+                elif summary:
+                    probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
+        return tested
+
+    # Reserve at most half the timeout budget for old nodes; any unused budget
+    # is automatically available to fresh feeds.
+    previous_budget_limit = min(10, timeout_limit) if previous_candidates else 0
+    previous_budget = TimeoutBudget(previous_budget_limit)
+    previous_tested = run_candidate_batch(previous_candidates, previous_budget)
+    fresh_budget = TimeoutBudget(max(0, timeout_limit - previous_budget.timeouts))
+    fresh_tested = run_candidate_batch(fresh_candidates, fresh_budget)
+    timeout_attempts_total = previous_budget.timeouts + fresh_budget.timeouts
+    timeout_budget_exhausted = timeout_attempts_total >= timeout_limit
 
     if len(measurements) < int(settings.get("min_pool", 50)):
         raise RuntimeError(
             f"Only {len(measurements)} stable configurations; minimum is {settings.get('min_pool', 50)}. "
-            f"Previous output has been preserved. Timeout budget used: {timeout_budget.timeouts}/{timeout_budget.limit}."
+            f"Previous output has been preserved. HTTPS timeout budget used: {timeout_attempts_total}/{timeout_limit}."
         )
 
     # Lowest median latency wins; ties prefer more successful rounds, then lower jitter.
@@ -916,13 +946,15 @@ def main():
         "unique_candidates": len(candidates),
         "stable_under_2000ms": len(measurements),
         "probe_outcomes": probe_outcomes,
-        "probe_timeout_attempts": timeout_budget.timeouts,
-        "probe_timeout_budget": timeout_budget.limit,
+        "probe_timeout_attempts": timeout_attempts_total,
+        "probe_timeout_budget": timeout_limit,
         "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
         "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
-        "previous_known_good_candidates": len(previous_items),
-        "source_priority_ordering": "lower priority value is tested first; previous known-good pool is last-resort intake",
-        "probe_timeout_budget_exhausted": timeout_budget.exhausted,
+        "previous_known_good_candidates": len(previous_candidates),
+        "previous_known_good_tested": previous_tested,
+        "fresh_candidates_tested": fresh_tested,
+        "source_priority_ordering": "previous known-good pool is tested first with a 10-timeout reserve; fresh feeds follow in ascending priority order",
+        "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
         "special_names": special_count,
         "app_compatible_counts": {app: len(lines) for app, lines in app_outputs.items()},
