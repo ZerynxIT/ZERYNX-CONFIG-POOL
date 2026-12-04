@@ -865,7 +865,9 @@ def main():
     # The previous published pool is only a fallback sample, not the main
     # workload. Its output is latency-sorted, so keep its best 40 entries and
     # rotate the tail on later runs to avoid repeatedly probing stale nodes.
-    previous_cap = max(10, int(settings.get("previous_pool_candidate_cap", 40)))
+    # Only a tiny rotating sample of the last pool is a fallback check;
+    # most of the timeout budget stays available for all current source feeds.
+    previous_cap = max(1, int(settings.get("previous_pool_candidate_cap", 4)))
     if len(previous_candidates) > previous_cap:
         rotation = int(time.time() // 900) % len(previous_candidates)
         rotated_previous = previous_candidates[rotation:] + previous_candidates[:rotation]
