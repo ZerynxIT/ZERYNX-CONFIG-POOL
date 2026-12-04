@@ -35,7 +35,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 ## Run
 
-The scheduled workflow uses `3,18,33,48 * * * *` (every 15 minutes at :03, :18, :33 and :48 UTC, staggered away from the top of the hour). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group queue refreshes instead of cancelling an active run; newer pending refreshes replace older pending ones. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
+The workflow checks freshness every 5 minutes and starts a refresh only when the last successful publication is at least 14 minutes old, giving an approximately 15-minute update cadence with retries if GitHub delays a scheduled event. GitHub Actions schedules are best-effort, so exact wall-clock starts cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent overlapping publishers; a queued check re-reads the latest published timestamp before doing work. Manual **Actions → ZERYNX Pool Update → Run workflow** always forces a refresh.
 
 The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed.
 
