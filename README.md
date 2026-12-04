@@ -1,6 +1,6 @@
 # ZERYNX CONFIG POOL
 
-Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 110 enabled, unique public source feeds (and growing as quality feeds are verified); no Pages, Worker, VPS, or dashboard is required.
+Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 115 enabled, unique public source feeds (and growing as quality feeds are verified); no Pages, Worker, VPS, or dashboard is required.
 
 ## Output
 
@@ -72,7 +72,9 @@ The pool now uses Barry-Far's two aggregate subscription feeds as active inputs:
 
 All 57 subscription-file URLs present in the upstream repository tree (aggregate, split, protocol-specific and Base64 files) are registered in the `subscription_links` section of `sources/sources.json`. The two aggregate feeds are used for ingestion to avoid downloading dozens of overlapping split files on every 15-minute cycle. The individual subscription URLs remain catalogued for direct use and future source rotation.
 
-The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the source catalog; existing matching feeds were retained and prioritized. The catalog now contains 110 enabled unique feeds, including the original collector feeds, Barry-Far, and additional independently maintained public aggregators. Duplicate URLs are rejected.
+Additional feeds now include morpheusadam's scored `best` bundle, SoliSpirit's Iran and Germany lists, ALIILAPRO's subscription, Barabama's merged list, Leon406/SubCrawler, looomix's all-protocol feed, mohammadaz2, two verified Au1rxx chunks, Nexus Nodes (all/light), and mrdevmohamed's aggregate and Base64 feeds. These were checked for live raw-file responses before activation; live proxy validation still determines what reaches the published subscription.
+
+The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the source catalog; existing matching feeds were retained and prioritized. The catalog now contains 115 enabled unique feeds, including the original collector feeds, Barry-Far, and additional independently maintained public aggregators. Duplicate URLs are rejected.
 
 Two additional quality-oriented feeds are active: [BIN Network's verified catalog](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt), which publishes verification timestamps and an expiry manifest under CC BY 4.0 with attribution, and [Qode's curated list](https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt), licensed under MIT. BIN Network attribution: [source repository](https://github.com/BIN-Network/Free-VPN-Configs).
 
