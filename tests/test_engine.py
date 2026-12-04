@@ -384,7 +384,8 @@ proxy-groups:
         self.assertIn("https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/vless.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt", enabled_urls)
-        self.assertIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full.txt", enabled_urls)
+        self.assertNotIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt", enabled_urls)
         for sub in (5, 6, 7):
             self.assertIn(f"https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub{sub}.txt", enabled_urls)
         for bad in ("batch_001.txt", "batch_003.txt", "batch_007.txt", "batch_008.txt", "batch_010.txt", "batch_011.txt", "batch_013.txt", "batch_014.txt", "batch_015.txt"):
