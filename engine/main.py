@@ -921,7 +921,7 @@ def main():
         nonlocal preflight_tested, preflight_tcp_reachable
         if not batch:
             return []
-        outcomes = {}
+        eligible = {}
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(64, len(batch))) as pool:
             future_map = {pool.submit(preflight_candidate, uri, 1.0): uri for uri in batch}
             for future in concurrent.futures.as_completed(future_map):
@@ -938,20 +938,38 @@ def main():
                 if outcome == "tcp_reachable":
                     preflight_tcp_reachable += 1
                     if latency is not None and latency <= max_latency:
-                        outcomes[uri] = (0, latency)
+                        eligible[uri] = (latency, outcome)
                     else:
                         probe_outcomes["preflight_over_limit"] = probe_outcomes.get("preflight_over_limit", 0) + 1
                 elif outcome == "udp_deferred":
-                    outcomes[uri] = (1, source_priority.get(source_name, 100))
-        return sorted(
-            outcomes,
-            key=lambda uri: (
-                outcomes[uri][0],
-                outcomes[uri][1],
-                source_priority.get(candidate_sources.get(uri, "unknown-source"), 100),
-                uri,
-            ),
-        )
+                    eligible[uri] = (10**9, outcome)
+
+        # Preserve source-level round-robin fairness. A global latency sort
+        # lets one huge low-quality feed monopolize the timeout budget.
+        # Rank nodes by TCP handshake inside each source, then interleave sources.
+        source_buckets = {}
+        source_order = []
+        for uri in batch:
+            if uri not in eligible:
+                continue
+            source_name = candidate_sources.get(uri, "unknown-source")
+            if source_name not in source_buckets:
+                source_buckets[source_name] = []
+                source_order.append(source_name)
+            source_buckets[source_name].append(uri)
+        for source_name, bucket in source_buckets.items():
+            bucket.sort(key=lambda uri: (eligible[uri][0], uri))
+        ordered = []
+        while True:
+            added = False
+            for source_name in source_order:
+                bucket = source_buckets[source_name]
+                if bucket:
+                    ordered.append(bucket.pop(0))
+                    added = True
+            if not added:
+                break
+        return ordered
 
     previous_candidates = preflight_batch(previous_candidates)
     fresh_candidates = preflight_batch(fresh_candidates)
@@ -1096,7 +1114,7 @@ def main():
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
-        "source_priority_ordering": "all unique source candidates are round-robin tested by priority tier without per-source truncation; previous known-good pool is rechecked first, then fresh candidates use the remaining shared timeout budget",
+        "source_priority_ordering": "all unique candidates are preflighted; reachable TCP nodes are latency-ranked within each source and source buckets are interleaved round-robin by priority tier, with UDP nodes deferred to sing-box; previous known-good pool is rechecked first",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
         "special_names": special_count,
