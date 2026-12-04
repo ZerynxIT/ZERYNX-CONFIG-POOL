@@ -12,10 +12,10 @@ Raw output URL:
 
 ## Pipeline
 
-1. Fetch all enabled, unique public source feeds with bounded response sizes and a 10-second read timeout; failed sources are isolated.
+1. Fetch all enabled, unique public source feeds concurrently (up to 32 source workers) with bounded response sizes and a 15-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
-4. Preflight every collected candidate: measure TCP handshake latency for TCP-based protocols, keep UDP protocols for sing-box testing, and remove unreachable endpoints before the HTTPS timeout budget is used.
+4. Preflight every collected candidate with a short 450 ms TCP reachability screen using up to 96 workers; keep UDP protocols for sing-box testing and remove unreachable endpoints before the HTTPS timeout budget is used.
 5. Run five independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations; require at least four successful rounds, and immediately reject a candidate after any HTTPS timeout.
 6. Require at least four successful rounds out of five with zero HTTPS timeouts, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
@@ -37,7 +37,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 The workflow is scheduled every 15 minutes and checks freshness before starting; GitHub Actions schedules are best-effort, so exact wall-clock starts cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent overlapping publishers; a queued check re-reads the latest published timestamp before doing work. Manual **Actions → ZERYNX Pool Update → Run workflow** always forces a refresh. GitHub Actions schedules are best-effort, so exact wall-clock starts cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent overlapping publishers; a queued check re-reads the latest published timestamp before doing work. Manual **Actions → ZERYNX Pool Update → Run workflow** always forces a refresh.
 
-The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed.
+The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed. Freshly collected source candidates receive first priority for the HTTPS probe budget; previous published nodes are only rechecked if the fresh pool is still below the minimum. Fatal Python exceptions are recorded in `output/status.json`, while the previous validated subscription remains untouched.
 
 ## Safety and reliability
 
@@ -76,7 +76,7 @@ Additional feeds now include morpheusadam's scored `best` bundle, SoliSpirit's I
 
 The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the source catalog; existing matching feeds were retained and prioritized. The catalog currently contains 137 source records, all enabled for collection and validation, including the original collector feeds, Barry-Far, and additional independently maintained public aggregators. Duplicate URLs are rejected.
 
-Quality-oriented feeds are active from [BIN Network's verified catalog](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt), including its [VLESS](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/vless.txt) and [Hysteria2](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt) feeds. BIN publishes verification timestamps and an expiry manifest under CC BY 4.0 with attribution. [Qode's full speed-sorted live-node list](https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full.txt) is also included under its MIT repository licence. BIN Network attribution: [source repository](https://github.com/BIN-Network/Free-VPN-Configs).
+Quality-oriented feeds are active from [BIN Network's verified catalog](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt), including its [VLESS](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/vless.txt) and [Hysteria2](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt) feeds. BIN publishes verification timestamps and an expiry manifest under CC BY 4.0 with attribution. [Qode's full speed-sorted live-node list](https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full.txt) and curated node list are also included under its MIT repository licence. BIN Network attribution: [source repository](https://github.com/BIN-Network/Free-VPN-Configs).
 
 Ten upstream feeds that returned 404 errors were disabled and replaced with verified Barry-Far subscription files and BIN protocol feeds. They remain catalogued as inactive records where useful for auditability.
 

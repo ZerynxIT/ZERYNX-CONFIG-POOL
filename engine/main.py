@@ -51,6 +51,14 @@ def extract_configurations(content, depth=0):
     if depth > 3 or not content:
         return []
     value = html.unescape(str(content)).lstrip("\ufeff")
+    # Fast path for plain subscription lines; skip the relatively expensive
+    # YAML parser for feeds that already contain share URIs.
+    direct = re.findall(
+        r"(?im)^\s*((?:vless|vmess|trojan|ss|hysteria|hysteria2|hy2|tuic|anytls|shadowtls|snell|socks|socks4|socks5|http|https|ssh)://[^\s\"<>]+)",
+        value,
+    )
+    if direct:
+        return list(dict.fromkeys(clean_uri(item) for item in direct))
     # Parse structured formats before scanning URLs: Clash YAML contains
     # ordinary health-check URLs that must not be mistaken for proxy nodes.
     try:
@@ -560,7 +568,7 @@ def summarize_rounds(round_latencies, required_successes=2):
 
 class TimeoutBudget:
     """Hard per-run cap on concurrently eligible and total timed-out probe attempts."""
-    def __init__(self, limit=20):
+    def __init__(self, limit=50):
         self.limit = max(0, int(limit))
         self.timeouts = 0
         self.active = 0
@@ -719,9 +727,9 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 summary["round_latencies_ms"] = round_latencies
                 summary["timeout_attempts"] = timeout_attempts
                 summary["target_count"] = len(targets)
-                outcome = "ok_3of3" if summary["successful_rounds"] == 3 else "ok_2of3"
+                outcome = f"ok_{summary['successful_rounds']}of{max(1, int(rounds))}"
                 if budget_exhausted:
-                    outcome = "ok_2of3"
+                    outcome = "ok_partial"
                 return summary, outcome
             finally:
                 proc.terminate()
@@ -789,7 +797,7 @@ def main():
     enabled = [s for s in sources if s.get("enabled")]
     fetched_by_source = [None] * len(enabled)
     source_errors = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, max(1, len(enabled)))) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(int(settings.get("fetch_concurrency", 32)), max(1, len(enabled)))) as pool:
         future_map = {pool.submit(fetch_source, source, settings): index for index, source in enumerate(enabled)}
         for future in concurrent.futures.as_completed(future_map):
             index = future_map[future]
@@ -805,6 +813,14 @@ def main():
     for items in fetched_by_source:
         if items:
             fetched.extend(clean_uri(x) for x in items)
+    source_fetch_stats = [
+        {
+            "source": source.get("name", "unknown-source"),
+            "fetched_configs": len(items or []),
+            "fetch_error": next((item["error"] for item in source_errors if item["source"] == source.get("name")), None),
+        }
+        for source, items in zip(enabled, fetched_by_source)
+    ]
     if not fetched:
         raise RuntimeError("All enabled sources failed or returned no supported configurations")
 
@@ -898,10 +914,10 @@ def main():
     probe_outcomes = {}
     source_probe_outcomes = {}
     measurements = {}
-    timeout_limit = int(settings.get("max_timeout_attempts", 20))
+    timeout_limit = int(settings.get("max_timeout_attempts", 50))
     workers = max(1, min(int(settings.get("concurrency", 12)), len(candidates)))
-    rounds = max(1, int(settings.get("probe_rounds", 3)))
-    required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 2))))
+    rounds = max(1, int(settings.get("probe_rounds", 5)))
+    required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 4))))
     max_latency = int(settings.get("max_latency_ms", 2000))
     timeout = float(settings.get("probe_timeout_seconds", 1.8))
     targets = settings.get("probe_urls") or []
@@ -917,8 +933,8 @@ def main():
         if not batch:
             return []
         eligible = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(64, len(batch))) as pool:
-            future_map = {pool.submit(preflight_candidate, uri, 1.0): uri for uri in batch}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(int(settings.get("preflight_workers", 96)), len(batch))) as pool:
+            future_map = {pool.submit(preflight_candidate, uri, float(settings.get("preflight_timeout_seconds", 0.45))): uri for uri in batch}
             for future in concurrent.futures.as_completed(future_map):
                 uri = future_map[future]
                 try:
@@ -1030,8 +1046,12 @@ def main():
     # timeout budget on fresh candidates from the complete source catalog.
     # One shared budget guarantees no more than the configured timeout count.
     timeout_budget = TimeoutBudget(timeout_limit)
-    previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
+    # Fresh sources get first use of the probe budget. Rechecking stale published
+    # nodes first can consume the allowance before new source candidates are tested.
     fresh_tested = run_candidate_batch(fresh_candidates, timeout_budget)
+    previous_tested = 0
+    if len(measurements) < int(settings.get("min_pool", 50)):
+        previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
     timeout_attempts_total = timeout_budget.timeouts
     timeout_budget_exhausted = timeout_budget.exhausted
 
@@ -1047,6 +1067,20 @@ def main():
         previous_status.update({
             "last_attempt_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "last_attempt_status": "insufficient_pool",
+            "sources_enabled": len(enabled),
+            "sources_failed": len(source_errors),
+            "sources_errors": source_errors,
+            "source_fetch_stats": source_fetch_stats,
+            "fetched_entries": len(fetched),
+            "unique_candidates": len(candidates),
+            "probe_outcomes": probe_outcomes,
+            "source_probe_outcomes": source_probe_outcomes,
+            "preflight_tcp_tested": preflight_tested,
+            "preflight_tcp_reachable": preflight_tcp_reachable,
+            "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
+            "probe_rounds": rounds,
+            "required_successful_rounds": required_successes,
+            "latency_method": "TCP reachability preflight followed by sing-box HTTPS-through-proxy validation; five independent rounds; timeout rejects node; median latency",
             "last_attempt_stable": len(measurements),
             "last_attempt_timeout_attempts": timeout_attempts_total,
             "last_attempt_timeout_budget": timeout_limit,
@@ -1115,6 +1149,7 @@ def main():
         "sources_enabled": len(enabled),
         "sources_failed": len(source_errors),
         "sources_errors": source_errors,
+        "source_fetch_stats": source_fetch_stats,
         "fetched_entries": len(fetched),
         "unique_candidates": len(candidates),
         "stable_under_2000ms": len(measurements),
@@ -1169,5 +1204,46 @@ def main():
     print(json.dumps({k: v for k, v in status.items() if k != "sources_errors"}, ensure_ascii=False))
 
 
+def run_safely():
+    """Record fatal run errors without touching the last known-good subscription."""
+    try:
+        main()
+    except KeyboardInterrupt:
+        raise
+    except Exception as exc:
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        error = f"{type(exc).__name__}: {str(exc)[:240]}"
+        try:
+            previous = {}
+            if STATUS_PATH.exists():
+                try:
+                    loaded = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        previous = loaded
+                except Exception:
+                    previous = {}
+            previous.update({
+                "last_attempt_utc": now,
+                "last_error": error,
+                "previous_subscription_preserved": OUTPUT_PATH.exists(),
+                "error_handler": "fatal exceptions are recorded; previous validated output is never replaced on failure",
+            })
+            if previous.get("last_attempt_status") not in ("insufficient_pool", "source_failure"):
+                previous["last_attempt_status"] = "error"
+            write_json_atomic(STATUS_PATH, previous)
+        except Exception as status_exc:
+            print(json.dumps({
+                "stage": "fatal_error_status_write",
+                "error": error,
+                "status_write_error": f"{type(status_exc).__name__}: {str(status_exc)[:160]}",
+            }, ensure_ascii=False))
+        print(json.dumps({
+            "stage": "fatal_error",
+            "error": error,
+            "previous_subscription_preserved": OUTPUT_PATH.exists(),
+        }, ensure_ascii=False))
+        raise
+
+
 if __name__ == "__main__":
-    main()
+    run_safely()

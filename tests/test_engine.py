@@ -336,7 +336,7 @@ proxy-groups:
             self.assertEqual(outcome, "timeout")
 
 
-    def test_candidate_with_two_successes_then_one_timeout_is_accepted(self):
+    def test_candidate_is_rejected_immediately_after_any_timeout(self):
         from engine.main import probe_detailed
         with (
             patch("engine.main.build_outbound", return_value={"type": "hysteria2", "tag": "proxy"}),
@@ -353,10 +353,8 @@ proxy-groups:
                  "https://three.invalid/generate_204"],
                 rounds=3, required_successes=2,
             )
-            self.assertEqual(summary["latency_ms"], 90)
-            self.assertEqual(summary["successful_rounds"], 2)
-            self.assertEqual(summary["timeout_attempts"], 1)
-            self.assertEqual(outcome, "ok_2of3")
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "timeout")
             self.assertEqual(curl_probe.call_count, 3)
 
     def test_source_catalog_has_at_least_100_enabled_unique_urls(self):
@@ -414,7 +412,7 @@ proxy-groups:
         self.assertIn("https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/vless.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full.txt", enabled_urls)
-        self.assertNotIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt", enabled_urls)
         for sub in (5, 6, 7):
             self.assertIn(f"https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub{sub}.txt", enabled_urls)
         for bad in ("batch_001.txt", "batch_003.txt", "batch_007.txt", "batch_008.txt", "batch_010.txt", "batch_011.txt", "batch_013.txt", "batch_014.txt", "batch_015.txt"):
