@@ -292,12 +292,12 @@ def singbox_outbound_to_uri(outbound):
 def fetch_source(source, settings):
     url = source["url"]
     last_error = "unknown error"
-    for attempt in range(int(settings.get("retries", 2)) + 1):
+    for attempt in range(int(settings.get("retries", 0)) + 1):
         try:
             response = requests.get(
                 url,
                 headers={"User-Agent": "ZERYNX-Config-Pool/1.0"},
-                timeout=int(settings.get("timeout_seconds", 18)),
+                timeout=(4, int(settings.get("timeout_seconds", 10))),
                 allow_redirects=True,
                 stream=True,
             )
@@ -666,6 +666,15 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                     if round_error == "timeout_budget_exhausted":
                         budget_exhausted = True
                         break
+                    if round_error == "timeout":
+                        # One timed-out request rejects this candidate immediately.
+                        # This prevents repeated waits on the same dead/filtered node
+                        # and makes the per-run timeout budget a hard upper bound.
+                        round_latencies.append(None)
+                        round_errors.append(attempt_errors)
+                        if sum(value is not None for value in round_latencies) >= required_successes:
+                            break
+                        return None, "timeout"
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
                         round_latency, fallback_error = budgeted_probe(fallback)
@@ -789,7 +798,11 @@ def main():
     # This prevents the first high-volume feed from starving every later source.
     seen = set()
     source_buckets = []
-    for items in fetched_by_source:
+    prioritized_sources = sorted(
+        zip(enabled, fetched_by_source),
+        key=lambda pair: int(pair[0].get("priority", 100)),
+    )
+    for source, items in prioritized_sources:
         bucket = []
         for raw_uri in (items or []):
             uri = clean_uri(raw_uri)
@@ -898,6 +911,8 @@ def main():
         "probe_outcomes": probe_outcomes,
         "probe_timeout_attempts": timeout_budget.timeouts,
         "probe_timeout_budget": timeout_budget.limit,
+        "probe_timeout_guarantee": "hard cap; at most one timeout-prone request per candidate after first timeout",
+        "source_priority_ordering": "lower priority value is tested first",
         "probe_timeout_budget_exhausted": timeout_budget.exhausted,
         "published": count,
         "special_names": special_count,
