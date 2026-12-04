@@ -371,7 +371,7 @@
     {
       "name": "morpheusadam v2ray-config best bundle",
       "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 0
     },
     {
@@ -627,19 +627,73 @@
       "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt",
       "enabled": true,
       "priority": 1
+    },
+    {
+      "name": "SoliSpirit V2Ray configs Iran",
+      "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Iran.txt",
+      "priority": 2,
+      "enabled": true
+    },
+    {
+      "name": "SoliSpirit V2Ray configs Germany",
+      "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
+      "priority": 3,
+      "enabled": true
+    },
+    {
+      "name": "ALIILAPRO v2rayNG Config subscription",
+      "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+      "priority": 4,
+      "enabled": true
+    },
+    {
+      "name": "Barabama FreeNodes merged",
+      "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/merged.txt",
+      "priority": 3,
+      "enabled": true
+    },
+    {
+      "name": "Leon406 SubCrawler subscription catalog",
+      "url": "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/subs.txt",
+      "priority": 5,
+      "enabled": true
+    },
+    {
+      "name": "looomix Node-Configs all protocols",
+      "url": "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/AllProtocols.txt",
+      "priority": 4,
+      "enabled": true
+    },
+    {
+      "name": "mohammadaz2 v2rayConfigsForYou",
+      "url": "https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/main/configs.txt",
+      "priority": 4,
+      "enabled": true
+    },
+    {
+      "name": "Au1rxx verified subscriptions chunk 1",
+      "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "name": "Au1rxx verified subscriptions chunk 2",
+      "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
+      "priority": 1,
+      "enabled": true
     }
   ],
   "settings": {
     "timeout_seconds": 10,
     "max_response_bytes": 12000000,
     "retries": 0,
-    "max_candidates": 1200,
-    "min_pool": 50,
-    "max_pool": 200,
-    "max_latency_ms": 2000,
+    "max_candidates": 800,
+    "min_pool": 10,
+    "max_pool": 150,
+    "max_latency_ms": 2500,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 1.8,
-    "concurrency": 12,
+    "probe_timeout_seconds": 1.5,
+    "concurrency": 8,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
