@@ -628,7 +628,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     round_errors = []
     # Give slower but viable public nodes a little more room; keep the
     # per-round ceiling bounded so one dead endpoint cannot stall the pool.
-    timeout_per_target = max(1.0, min(float(timeout), 2.0))
+    timeout_per_target = max(1.0, min(float(timeout), 2.5))
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
@@ -683,25 +683,16 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                         budget_exhausted = True
                         break
                     if round_error == "timeout":
-                        # A single timeout must not reject a candidate when enough
-                        # independent rounds remain to satisfy the 2-of-3 rule.
-                        # Never stack another wait against the same target; move on
-                        # to the next independent round instead.
-                        round_latencies.append(None)
-                        round_errors.append(attempt_errors)
-                        successes = sum(value is not None for value in round_latencies)
-                        if successes >= required_successes:
-                            break
-                        remaining_rounds = max(0, int(rounds) - len(round_latencies))
-                        if successes + remaining_rounds < required_successes:
-                            return None, "timeout"
-                        if timeout_budget is not None and timeout_budget.exhausted:
-                            return None, "timeout_budget_exhausted"
-                        continue
+                        # A node that times out is rejected immediately. Never
+                        # retry a timed-out endpoint in the same run: this keeps
+                        # timeout counts low while healthy nodes receive deeper checks.
+                        return None, "timeout"
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
                         round_latency, fallback_error = budgeted_probe(fallback)
                         attempt_errors.append(fallback_error)
+                        if fallback_error == "timeout":
+                            return None, "timeout"
                         if fallback_error == "timeout_budget_exhausted":
                             budget_exhausted = True
                     round_latencies.append(round_latency)
@@ -1114,7 +1105,7 @@ def main():
         "source_probe_outcomes": source_probe_outcomes,
         "probe_timeout_attempts": timeout_attempts_total,
         "probe_timeout_budget": timeout_limit,
-        "probe_timeout_guarantee": f"hard cap of {timeout_limit} actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
+        "probe_timeout_guarantee": f"hard cap of {timeout_limit} actual HTTPS-through-proxy probe timeouts per run; each timed-out candidate is rejected immediately and never retried; TCP preflight no-response is counted separately",
         "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
         "preflight_tcp_tested": preflight_tested,
         "preflight_tcp_reachable": preflight_tcp_reachable,
@@ -1126,7 +1117,7 @@ def main():
         "published": count,
         "special_names": special_count,
         "app_compatible_counts": {app: len(lines) for app, lines in app_outputs.items()},
-        "latency_method": "all-candidate TCP handshake preflight and latency ordering, followed by sing-box SOCKS proxy with three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
+        "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; any HTTPS timeout rejects the candidate immediately; median of successful rounds",
         "probe_workers": workers,
         "probe_rounds": rounds,
         "required_successful_rounds": required_successes,
