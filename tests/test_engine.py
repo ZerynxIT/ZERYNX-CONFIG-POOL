@@ -16,7 +16,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("min_pool"), 50)
         self.assertEqual(settings.get("max_pool"), 200)
         self.assertEqual(settings.get("max_latency_ms"), 2000)
-        self.assertEqual(settings.get("max_timeout_attempts"), 150)
+        self.assertEqual(settings.get("max_timeout_attempts"), 50)
         self.assertEqual(settings.get("probe_rounds"), 5)
         self.assertEqual(settings.get("min_successful_rounds"), 4)
         self.assertGreaterEqual(settings.get("probe_timeout_seconds"), settings.get("max_latency_ms") / 1000)
