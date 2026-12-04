@@ -568,7 +568,7 @@ def summarize_rounds(round_latencies, required_successes=2):
 
 class TimeoutBudget:
     """Hard per-run cap on concurrently eligible and total timed-out probe attempts."""
-    def __init__(self, limit=50):
+    def __init__(self, limit=300):
         self.limit = max(0, int(limit))
         self.timeouts = 0
         self.active = 0
@@ -690,17 +690,12 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                     if round_error == "timeout_budget_exhausted":
                         budget_exhausted = True
                         break
-                    if round_error == "timeout":
-                        # A node that times out is rejected immediately. Never
-                        # retry a timed-out endpoint in the same run: this keeps
-                        # timeout counts low while healthy nodes receive deeper checks.
-                        return None, "timeout"
+                    # A timeout fails this round, not the entire configuration.
+                    # Continue independent rounds and allow three-of-five nodes through.
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
                         round_latency, fallback_error = budgeted_probe(fallback)
                         attempt_errors.append(fallback_error)
-                        if fallback_error == "timeout":
-                            return None, "timeout"
                         if fallback_error == "timeout_budget_exhausted":
                             budget_exhausted = True
                     round_latencies.append(round_latency)
@@ -708,17 +703,19 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                     if budget_exhausted:
                         break
                     failed_rounds = sum(value is None for value in round_latencies)
-                    remaining_rounds = max(1, int(rounds)) - len(round_latencies)
                     if failed_rounds > max(0, max(1, int(rounds)) - required_successes):
-                        break
-                    if failed_rounds > 0 and failed_rounds + remaining_rounds < max(1, int(rounds)) - required_successes + 1:
                         break
 
                 timeout_attempts = sum(error == "timeout" for group in round_errors for error in group)
                 summary = summarize_rounds(round_latencies, required_successes)
-                if summary is None:
+                # Do not publish a partial sample as three-of-five: all five rounds must run.
+                if len(round_latencies) < max(1, int(rounds)):
                     if budget_exhausted:
                         return None, "timeout_budget_exhausted"
+                    if timeout_attempts:
+                        return None, "timeout"
+                    return None, "unstable"
+                if summary is None:
                     if timeout_attempts:
                         return None, "timeout"
                     if any(value is None for value in round_latencies):
@@ -728,8 +725,6 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                 summary["timeout_attempts"] = timeout_attempts
                 summary["target_count"] = len(targets)
                 outcome = f"ok_{summary['successful_rounds']}of{max(1, int(rounds))}"
-                if budget_exhausted:
-                    outcome = "ok_partial"
                 return summary, outcome
             finally:
                 proc.terminate()
@@ -917,7 +912,7 @@ def main():
     timeout_limit = int(settings.get("max_timeout_attempts", 50))
     workers = max(1, min(int(settings.get("concurrency", 12)), len(candidates)))
     rounds = max(1, int(settings.get("probe_rounds", 5)))
-    required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 4))))
+    required_successes = max(1, min(rounds, int(settings.get("min_successful_rounds", 3))))
     max_latency = int(settings.get("max_latency_ms", 2000))
     timeout = float(settings.get("probe_timeout_seconds", 1.8))
     targets = settings.get("probe_urls") or []
@@ -1089,7 +1084,7 @@ def main():
             "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
             "probe_rounds": rounds,
             "required_successful_rounds": required_successes,
-            "latency_method": "TCP reachability preflight followed by sing-box HTTPS-through-proxy validation; five independent rounds; timeout rejects node; median latency",
+            "latency_method": "TCP reachability preflight followed by sing-box HTTPS-through-proxy validation; five independent rounds; at least three successes required; failed and timed-out rounds count as failures; median successful latency",
             "last_attempt_stable": len(measurements),
             "last_attempt_timeout_attempts": timeout_attempts_total,
             "last_attempt_timeout_budget": timeout_limit,
@@ -1169,7 +1164,7 @@ def main():
         "source_probe_outcomes": source_probe_outcomes,
         "probe_timeout_attempts": timeout_attempts_total,
         "probe_timeout_budget": timeout_limit,
-        "probe_timeout_guarantee": f"hard cap of {timeout_limit} actual HTTPS-through-proxy probe timeouts per run; each timed-out candidate is rejected immediately and never retried; TCP preflight no-response is counted separately",
+        "probe_timeout_guarantee": f"hard cap of {timeout_limit} actual HTTPS-through-proxy probe timeouts per run; a timeout fails only that round, and a candidate may still pass with at least three successful rounds out of five; TCP preflight no-response is counted separately",
         "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
         "preflight_tcp_tested": preflight_tested,
         "preflight_tcp_reachable": preflight_tcp_reachable,
@@ -1186,7 +1181,7 @@ def main():
         "published": count,
         "special_names": special_count,
         "app_compatible_counts": {app: len(lines) for app, lines in app_outputs.items()},
-        "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; any HTTPS timeout rejects the candidate immediately; median of successful rounds",
+        "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; at least three of five HTTPS rounds must succeed; timeouts count as failed rounds; median of successful rounds",
         "probe_workers": workers,
         "probe_rounds": rounds,
         "required_successful_rounds": required_successes,

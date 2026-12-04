@@ -16,9 +16,9 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("min_pool"), 50)
         self.assertEqual(settings.get("max_pool"), 200)
         self.assertEqual(settings.get("max_latency_ms"), 2000)
-        self.assertEqual(settings.get("max_timeout_attempts"), 50)
+        self.assertEqual(settings.get("max_timeout_attempts"), 300)
         self.assertEqual(settings.get("probe_rounds"), 5)
-        self.assertEqual(settings.get("min_successful_rounds"), 4)
+        self.assertEqual(settings.get("min_successful_rounds"), 3)
         self.assertGreaterEqual(settings.get("probe_timeout_seconds"), settings.get("max_latency_ms") / 1000)
 
 
@@ -200,14 +200,15 @@ proxy-groups:
             self.assertEqual(outcome, "ok_3of3")
             self.assertEqual(curl_probe.call_count, 4)
 
-    def test_timeout_rejects_candidate_without_repeated_requests(self):
+    def test_three_of_five_successes_are_published_despite_two_timeouts(self):
         from engine.main import probe_detailed
         with (
             patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
             patch("engine.main.subprocess.Popen") as popen,
             patch("engine.main.socket.create_connection"),
             patch("engine.main._curl_probe", side_effect=[
-                (None, "timeout"), (100, "ok"), (80, "ok")
+                (100, "ok"), (None, "timeout"), (90, "ok"),
+                (None, "timeout"), (110, "ok"),
             ]) as curl_probe,
         ):
             popen.return_value.poll.return_value = None
@@ -215,11 +216,13 @@ proxy-groups:
                 "vless://id@example.com:443", 5,
                 ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
                  "https://three.invalid/generate_204"],
-                rounds=5, required_successes=4,
+                rounds=5, required_successes=3,
             )
-            self.assertIsNone(summary)
-            self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 1)
+            self.assertIsNotNone(summary)
+            self.assertEqual(summary["successful_rounds"], 3)
+            self.assertEqual(summary["latency_ms"], 100)
+            self.assertEqual(outcome, "ok_3of5")
+            self.assertEqual(curl_probe.call_count, 5)
 
     def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
         from engine.main import probe_detailed
@@ -314,7 +317,7 @@ proxy-groups:
                 rounds=3, required_successes=2, timeout_budget=budget,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "timeout")
+            self.assertEqual(outcome, "timeout_budget_exhausted")
             self.assertEqual(budget.timeouts, 1)
             self.assertEqual(curl_probe.call_count, 1)
 
@@ -336,14 +339,15 @@ proxy-groups:
             self.assertEqual(outcome, "timeout")
 
 
-    def test_candidate_is_rejected_immediately_after_any_timeout(self):
+    def test_timeout_only_fails_its_round_and_three_successes_pass(self):
         from engine.main import probe_detailed
         with (
             patch("engine.main.build_outbound", return_value={"type": "hysteria2", "tag": "proxy"}),
             patch("engine.main.subprocess.Popen") as popen,
             patch("engine.main.socket.create_connection"),
             patch("engine.main._curl_probe", side_effect=[
-                (100, "ok"), (80, "ok"), (None, "timeout")
+                (100, "ok"), (None, "timeout"), (80, "ok"),
+                (None, "timeout"), (90, "ok"),
             ]) as curl_probe,
         ):
             popen.return_value.poll.return_value = None
@@ -351,11 +355,12 @@ proxy-groups:
                 "hysteria2://pass@example.com:443", 1.8,
                 ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
                  "https://three.invalid/generate_204"],
-                rounds=3, required_successes=2,
+                rounds=5, required_successes=3,
             )
-            self.assertIsNone(summary)
-            self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 3)
+            self.assertIsNotNone(summary)
+            self.assertEqual(summary["successful_rounds"], 3)
+            self.assertEqual(outcome, "ok_3of5")
+            self.assertEqual(curl_probe.call_count, 5)
 
     def test_source_catalog_has_at_least_100_enabled_unique_urls(self):
         from pathlib import Path

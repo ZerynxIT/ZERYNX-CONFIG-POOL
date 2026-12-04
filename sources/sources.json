@@ -772,8 +772,8 @@
       "https://www.gstatic.com/generate_204"
     ],
     "probe_rounds": 5,
-    "min_successful_rounds": 4,
-    "max_timeout_attempts": 50,
+    "min_successful_rounds": 3,
+    "max_timeout_attempts": 300,
     "previous_pool_candidate_cap": 40
   },
   "subscription_links": [
