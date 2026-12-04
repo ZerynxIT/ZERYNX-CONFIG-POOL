@@ -38,7 +38,8 @@
     {
       "name": "MahsaFreeConfig MTN",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt",
-      "enabled": true
+      "enabled": true,
+      "priority": 1
     },
     {
       "name": "Epodonios v2ray-configs",
@@ -58,7 +59,7 @@
     {
       "name": "shabane kamaji merged",
       "url": "https://raw.githubusercontent.com/shabane/kamaji/refs/heads/master/hub/merged.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "miladtahanian Config-Collector",
@@ -113,17 +114,20 @@
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_2.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_2.txt",
-      "enabled": true
+      "enabled": true,
+      "priority": 1
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_3.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_3.txt",
-      "enabled": true
+      "enabled": true,
+      "priority": 1
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_4.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_4.txt",
-      "enabled": true
+      "enabled": true,
+      "priority": 1
     },
     {
       "name": "Free-SUB-Link | V2RayAggregator Eternity.txt",
@@ -233,42 +237,42 @@
     {
       "name": "Free-SUB-Link | V2ray-Config main / All_Configs_Sub.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_Sub.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config main / All_Configs_base64_Sub.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vmess.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vmess.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vless.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vless.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / trojan.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / ss.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / tuic.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/tuic.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / hysteria2.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/hysteria2.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | multi-proxy-config-fetcher proxy_configs.txt",
@@ -283,7 +287,7 @@
     {
       "name": "Free-SUB-Link | Iran scrape Iran.txt",
       "url": "https://raw.githubusercontent.com/vpnclashfa-backup/ScrapeAndCategorize/refs/heads/main/output_base64_countries/Iran.txt",
-      "enabled": true
+      "enabled": false
     },
     {
       "name": "Free-SUB-Link | V2Hub merged",
@@ -523,6 +527,66 @@
       "url": "https://raw.githubusercontent.com/10Dream/sub-mod/main/sub/normal/10ium-telegram-configs-collector-trojan",
       "enabled": true,
       "priority": 1
+    },
+    {
+      "name": "MahsaFreeConfig app subscription",
+      "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/app/sub.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Surfboard TGParse mixed",
+      "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/mixed",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "PSG lite Xray normal mix",
+      "url": "https://raw.githubusercontent.com/itsyebekhe/PSG/main/lite/subscriptions/xray/normal/mix",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "arshiacomplus v2rayExtractor mix",
+      "url": "https://raw.githubusercontent.com/arshiacomplus/v2rayExtractor/refs/heads/main/mix/sub.html",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Rayan Config C-Sub proxy",
+      "url": "https://raw.githubusercontent.com/Rayan-Config/C-Sub/refs/heads/main/configs/proxy.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "mahdibland ShadowsocksAggregator Eternity",
+      "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Everyday-VPN main subscription",
+      "url": "https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "MahsaNetConfigTopic Xray final",
+      "url": "https://raw.githubusercontent.com/MahsaNetConfigTopic/config/refs/heads/main/xray_final.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "barry-far V2ray-Config All_Configs_Sub",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
+      "enabled": true,
+      "priority": 0
+    },
+    {
+      "name": "barry-far V2ray-Config All_Configs_base64_Sub",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt",
+      "enabled": true,
+      "priority": 0
     }
   ],
   "settings": {
@@ -546,5 +610,292 @@
     "probe_rounds": 3,
     "min_successful_rounds": 2,
     "max_timeout_attempts": 20
-  }
+  },
+  "subscription_links": [
+    {
+      "name": "barry-far All_Configs_Sub.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far All_Configs_base64_Sub.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub10_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub10_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub11_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub11_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub12_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub12_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub13_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub13_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub14_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub14_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub15_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub15_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub16_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub16_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub17_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub17_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub18_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub18_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub1_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub1_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub21_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub21_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub22_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub22_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub23_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub23_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub24_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub24_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub25_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub25_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub26_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub26_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub27_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub27_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub28_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub28_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub29_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub29_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub2_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub2_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub30_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub30_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub31_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub31_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub32_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub32_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub33_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub33_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub34_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub34_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub3_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub3_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub4_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub4_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub5_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub5_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub6_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub6_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub7_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub7_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub8_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub8_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Base64/Sub9_base64.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Base64/Sub9_base64.txt",
+      "type": "base64"
+    },
+    {
+      "name": "barry-far Splitted-By-Protocol/ss.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Splitted-By-Protocol/ssr.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/ssr.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Splitted-By-Protocol/trojan.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Splitted-By-Protocol/vless.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vless.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Splitted-By-Protocol/vmess.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/vmess.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub1.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub10.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub10.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub11.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub11.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub12.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub12.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub13.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub13.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub14.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub14.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub15.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub15.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub16.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub16.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub17.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub17.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub18.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub18.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub2.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub2.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub3.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub3.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub4.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub4.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub5.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub5.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub6.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub6.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub7.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub7.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub8.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub8.txt",
+      "type": "plain"
+    },
+    {
+      "name": "barry-far Sub9.txt",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub9.txt",
+      "type": "plain"
+    }
+  ]
 }
