@@ -770,7 +770,7 @@
     "probe_rounds": 3,
     "min_successful_rounds": 2,
     "max_timeout_attempts": 20,
-    "previous_pool_candidate_cap": 4
+    "previous_pool_candidate_cap": 40
   },
   "subscription_links": [
     {
