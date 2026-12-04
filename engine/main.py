@@ -816,8 +816,9 @@ def main():
             previous_candidates.append(uri)
             candidate_sources[uri] = "previous-known-good"
 
-    # Deduplicate fresh source buckets and preserve their configured priority.
-    source_buckets = []
+    # Deduplicate fresh feeds and intake by priority tiers. Within each tier,
+    # round-robin sources up to a per-source cap before moving to lower tiers.
+    priority_groups = {}
     prioritized_sources = sorted(
         zip(enabled, fetched_by_source),
         key=lambda pair: int(pair[0].get("priority", 100)),
@@ -837,22 +838,27 @@ def main():
                 bucket.append(uri)
                 candidate_sources[uri] = source.get("name", "unknown-source")
         if bucket:
-            source_buckets.append(bucket)
+            priority = int(source.get("priority", 100))
+            priority_groups.setdefault(priority, []).append(bucket)
 
     max_candidates = int(settings.get("max_candidates", 1200))
+    per_source_cap = max(1, int(settings.get("per_source_candidate_cap", 100)))
     fresh_candidates = []
-    positions = [0] * len(source_buckets)
-    while len(fresh_candidates) < max_candidates:
-        added_this_round = False
-        for bucket_index, bucket in enumerate(source_buckets):
-            position = positions[bucket_index]
-            if position < len(bucket):
-                fresh_candidates.append(bucket[position])
-                positions[bucket_index] += 1
-                added_this_round = True
-                if len(fresh_candidates) >= max_candidates:
-                    break
-        if not added_this_round:
+    for priority in sorted(priority_groups):
+        group_buckets = priority_groups[priority]
+        positions = [0] * len(group_buckets)
+        while len(fresh_candidates) < max_candidates:
+            added_this_round = False
+            for bucket_index, bucket in enumerate(group_buckets):
+                if positions[bucket_index] < min(len(bucket), per_source_cap):
+                    fresh_candidates.append(bucket[positions[bucket_index]])
+                    positions[bucket_index] += 1
+                    added_this_round = True
+                    if len(fresh_candidates) >= max_candidates:
+                        break
+            if not added_this_round:
+                break
+        if len(fresh_candidates) >= max_candidates:
             break
 
     candidates = previous_candidates + fresh_candidates
@@ -896,14 +902,14 @@ def main():
                     probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
         return tested
 
-    # Reserve at most half the timeout budget for old nodes; any unused budget
-    # is automatically available to fresh feeds.
-    previous_budget_limit = min(10, timeout_limit) if previous_candidates else 0
-    previous_budget = TimeoutBudget(previous_budget_limit)
-    previous_tested = run_candidate_batch(previous_candidates, previous_budget)
-    fresh_budget = TimeoutBudget(max(0, timeout_limit - previous_budget.timeouts))
+    # Fresh, prioritized feeds get the first 15 timeout slots. The previous
+    # known-good pool is tested afterward with whatever budget remains.
+    fresh_budget_limit = min(15, timeout_limit) if fresh_candidates else 0
+    fresh_budget = TimeoutBudget(fresh_budget_limit)
     fresh_tested = run_candidate_batch(fresh_candidates, fresh_budget)
-    timeout_attempts_total = previous_budget.timeouts + fresh_budget.timeouts
+    previous_budget = TimeoutBudget(max(0, timeout_limit - fresh_budget.timeouts))
+    previous_tested = run_candidate_batch(previous_candidates, previous_budget)
+    timeout_attempts_total = fresh_budget.timeouts + previous_budget.timeouts
     timeout_budget_exhausted = timeout_attempts_total >= timeout_limit
 
     if len(measurements) < int(settings.get("min_pool", 50)):
@@ -972,7 +978,7 @@ def main():
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
-        "source_priority_ordering": "previous known-good pool is tested first with a 10-timeout reserve; fresh feeds follow in ascending priority order",
+        "source_priority_ordering": "fresh feeds are tested by ascending priority tier with a per-source cap; previous known-good pool is tested last with remaining timeout budget",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
         "special_names": special_count,
