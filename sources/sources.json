@@ -39,7 +39,7 @@
       "name": "MahsaFreeConfig MTN",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_1.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Epodonios v2ray-configs",
@@ -95,43 +95,43 @@
       "name": "Free-SUB-Link | MahsaFreeConfig sub_1.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_1.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_2.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_2.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_3.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_3.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_4.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mci/sub_4.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_2.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_2.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_3.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_3.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | MahsaFreeConfig sub_4.txt",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/mtn/sub_4.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Free-SUB-Link | V2RayAggregator Eternity.txt",
@@ -372,7 +372,7 @@
       "name": "morpheusadam v2ray-config best bundle",
       "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
       "enabled": true,
-      "priority": 0
+      "priority": 80
     },
     {
       "name": "shahin8920 Free-Configs URI",
@@ -500,19 +500,19 @@
       "name": "coldwater-10 V2ray-Config Sub7",
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub7.txt",
       "enabled": false,
-      "priority": 10
+      "priority": 80
     },
     {
       "name": "coldwater-10 V2ray-Config Sub10",
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub10.txt",
       "enabled": true,
-      "priority": 10
+      "priority": 80
     },
     {
       "name": "coldwater-10 V2ray-Config Sub6",
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub6.txt",
       "enabled": true,
-      "priority": 10
+      "priority": 80
     },
     {
       "name": "sevcator 5ubscrpt10 mini",
@@ -536,13 +536,13 @@
       "name": "MahsaFreeConfig app subscription",
       "url": "https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/app/sub.txt",
       "enabled": true,
-      "priority": 6
+      "priority": 2
     },
     {
       "name": "Surfboard TGParse mixed",
       "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/mixed",
       "enabled": true,
-      "priority": 10
+      "priority": 4
     },
     {
       "name": "PSG lite Xray normal mix",
@@ -584,37 +584,37 @@
       "name": "barry-far V2ray-Config All_Configs_Sub",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config All_Configs_base64_Sub",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub1",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub2",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub2.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub3",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub3.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub4",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub4.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "BIN-Network verified catalog all.txt",
@@ -626,18 +626,18 @@
       "name": "Qode curated tested nodes",
       "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt",
       "enabled": true,
-      "priority": 1
+      "priority": 80
     },
     {
       "name": "SoliSpirit V2Ray configs Iran",
       "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Iran.txt",
-      "priority": 2,
+      "priority": 80,
       "enabled": true
     },
     {
       "name": "SoliSpirit V2Ray configs Germany",
       "url": "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
-      "priority": 3,
+      "priority": 80,
       "enabled": true
     },
     {
@@ -649,7 +649,7 @@
     {
       "name": "Barabama FreeNodes merged",
       "url": "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/merged.txt",
-      "priority": 3,
+      "priority": 80,
       "enabled": true
     },
     {
@@ -673,62 +673,62 @@
     {
       "name": "Au1rxx verified subscriptions chunk 1",
       "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
-      "priority": 1,
+      "priority": 3,
       "enabled": true
     },
     {
       "name": "Au1rxx verified subscriptions chunk 2",
       "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
-      "priority": 1,
+      "priority": 3,
       "enabled": true
     },
     {
       "name": "Nexus Nodes all configurations",
       "url": "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/all.txt",
-      "priority": 1,
+      "priority": 80,
       "enabled": true
     },
     {
       "name": "Nexus Nodes lightweight subscription",
       "url": "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/light.txt",
-      "priority": 0,
+      "priority": 5,
       "enabled": true
     },
     {
       "name": "mrdevmohamed V2ray Config aggregate",
       "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt",
-      "priority": 2,
+      "priority": 80,
       "enabled": true
     },
     {
       "name": "mrdevmohamed V2ray Config Base64 Sub1",
       "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub1_base64.txt",
-      "priority": 2,
+      "priority": 80,
       "enabled": true
     },
     {
       "name": "mrdevmohamed V2ray Config Base64 Sub2",
       "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub2_base64.txt",
-      "priority": 2,
+      "priority": 80,
       "enabled": true
     },
     {
       "name": "barry-far V2ray-Config Sub5",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub5.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub6",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub6.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "barry-far V2ray-Config Sub7",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub7.txt",
       "enabled": true,
-      "priority": 50
+      "priority": 1
     },
     {
       "name": "BIN-Network verified VLESS catalog",
@@ -764,7 +764,7 @@
     "probe_rounds": 3,
     "min_successful_rounds": 2,
     "max_timeout_attempts": 20,
-    "per_source_candidate_cap": 100
+    "per_source_candidate_cap": 40
   },
   "subscription_links": [
     {
