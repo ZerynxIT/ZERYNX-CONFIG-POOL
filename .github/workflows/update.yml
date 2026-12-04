@@ -10,7 +10,7 @@ on:
       - "tests/**"
       - "requirements.txt"
   schedule:
-    - cron: "3,18,33,48 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,17 +30,45 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check refresh age
+        id: freshness
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+          from pathlib import Path
+          path = Path("output/status.json")
+          fresh = False
+          if path.exists():
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+                  stamp = data.get("updated_at_utc")
+                  if stamp:
+                      updated = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                      age = (datetime.datetime.now(datetime.timezone.utc) - updated).total_seconds()
+                      fresh = age < 14 * 60
+                      print(f"Last successful publish age: {int(age)} seconds")
+              except Exception as exc:
+                  print(f"Status timestamp unavailable: {type(exc).__name__}")
+          else:
+              print("No prior status file; refresh required.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"skip={'true' if fresh else 'false'}\\n")
+          PY
+
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Install sing-box
         run: |
           set -euo pipefail
@@ -54,12 +82,15 @@ jobs:
           sudo install "$BIN" /usr/local/bin/sing-box
           sing-box version
 
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Collect, test and publish
         run: python -m engine.main
 
+      if: github.event_name == 'workflow_dispatch' || steps.freshness.outputs.skip != 'true'
       - name: Commit generated output
         run: |
           set -euo pipefail
