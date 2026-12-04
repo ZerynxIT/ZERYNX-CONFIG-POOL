@@ -905,7 +905,7 @@ def main():
                 source_name = candidate_sources.get(uri, "unknown-source")
                 source_counts = source_probe_outcomes.setdefault(source_name, {})
                 source_counts[outcome] = source_counts.get(outcome, 0) + 1
-                if summary and summary["latency_ms"] < max_latency:
+                if summary and summary["latency_ms"] <= max_latency:
                     measurements[uri] = summary
                 elif summary:
                     probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
