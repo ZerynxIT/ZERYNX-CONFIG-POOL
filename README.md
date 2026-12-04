@@ -1,6 +1,6 @@
 # ZERYNX CONFIG POOL
 
-Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across exactly 100 enabled, unique public source feeds; no Pages, Worker, VPS, or dashboard is required.
+Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 110 enabled, unique public source feeds (and growing as quality feeds are verified); no Pages, Worker, VPS, or dashboard is required.
 
 ## Output
 
@@ -12,13 +12,13 @@ Raw output URL:
 
 ## Pipeline
 
-1. Fetch exactly 100 enabled, unique public source feeds with bounded response sizes and a 10-second read timeout; failed sources are isolated.
+1. Fetch all enabled, unique public source feeds with bounded response sizes and a 10-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
-4. Test candidates concurrently through isolated sing-box SOCKS instances (12 probe workers to reduce runner contention).
+4. Test candidates concurrently through isolated sing-box SOCKS instances (8 probe workers to reduce runner contention).
 5. Run up to three independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations, with one fallback destination for fast non-timeout failures.
-6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
-7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; select the fastest adaptive pool of 50–200.
+6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results strictly below 2500 ms.
+7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; select the fastest adaptive pool of 10–150.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
 
 ## Format and protocol support
@@ -35,7 +35,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 ## Run
 
-The scheduled workflow uses `*/15 * * * *` (every 15 minutes at :00, :15, :30 and :45 UTC). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent normal runs from overlapping. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
+The scheduled workflow uses `*/15 * * * *` (every 15 minutes at :00, :15, :30 and :45 UTC). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group queue refreshes instead of cancelling an active run; newer pending refreshes replace older pending ones. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
 
 The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed.
 
@@ -72,10 +72,10 @@ The pool now uses Barry-Far's two aggregate subscription feeds as active inputs:
 
 All 57 subscription-file URLs present in the upstream repository tree (aggregate, split, protocol-specific and Base64 files) are registered in the `subscription_links` section of `sources/sources.json`. The two aggregate feeds are used for ingestion to avoid downloading dozens of overlapping split files on every 15-minute cycle. The individual subscription URLs remain catalogued for direct use and future source rotation.
 
-The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the source catalog; existing matching feeds were retained and prioritized. The catalog keeps exactly 100 enabled unique feeds, replacing stale/oversized mirror entries rather than inflating the active count with duplicate downloads.
+The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the source catalog; existing matching feeds were retained and prioritized. The catalog now contains 110 enabled unique feeds, including the original collector feeds, Barry-Far, and additional independently maintained public aggregators. Duplicate URLs are rejected.
 
 Two additional quality-oriented feeds are active: [BIN Network's verified catalog](https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/all.txt), which publishes verification timestamps and an expiry manifest under CC BY 4.0 with attribution, and [Qode's curated list](https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt), licensed under MIT. BIN Network attribution: [source repository](https://github.com/BIN-Network/Free-VPN-Configs).
 
 ## Timeout protection
 
-Each workflow run has a hard budget of 20 actual HTTPS-through-proxy probe timeout events. TCP preflight is a separate, fast reachability filter: no-response results are counted under `preflight_no_response` and do not consume the ping-timeout budget. A candidate is stopped after its first timed-out HTTPS probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. The budget reserves capacity for in-flight requests, so concurrent probes cannot push the HTTPS timeout count above 20. Once the budget is consumed, new HTTPS probes stop. Fresh feeds are tested first by ascending `priority` tier, with a 100-candidate cap per source and round-robin intake within each tier. Up to 15 timeout slots are reserved for fresh feeds; the previous known-good pool is tested afterward with any remaining budget. If at least 50 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately. Source-download failures are separately reported under `sources_errors` and are not part of the 20 HTTPS-probe-timeout budget.
+Each workflow run has a hard budget of 20 actual HTTPS-through-proxy probe timeout events. TCP preflight is a separate, fast reachability filter: no-response results are counted under `preflight_no_response` and do not consume the ping-timeout budget. A candidate is stopped after its first timed-out HTTPS probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. The budget reserves capacity for in-flight requests, so concurrent probes cannot push the HTTPS timeout count above 20. Once the budget is consumed, new HTTPS probes stop. Fresh feeds are tested first by ascending `priority` tier, with a 100-candidate cap per source and round-robin intake within each tier. Up to 16 timeout slots are reserved for fresh feeds; a rotating sample of up to 40 previous known-good nodes can use the remaining four slots. The previous pool is a fallback sample, not the primary workload. If at least 10 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately. Source-download failures are separately reported under `sources_errors` and are not part of the 20 HTTPS-probe-timeout budget.
