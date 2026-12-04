@@ -52,7 +52,7 @@ jobs:
           else:
               print("No prior status file; refresh required.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"skip={'true' if fresh else 'false'}\\n")
+              output.write(f"skip={'true' if fresh else 'false'}\n")
           PY
 
       - name: Set up Python
