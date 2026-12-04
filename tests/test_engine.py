@@ -322,14 +322,33 @@ proxy-groups:
             self.assertEqual(outcome, "ok_2of3")
             self.assertEqual(curl_probe.call_count, 3)
 
-    def test_source_catalog_has_exactly_100_enabled_unique_urls(self):
+    def test_source_catalog_has_at_least_100_enabled_unique_urls(self):
         from pathlib import Path
         catalog = json.loads((Path(__file__).resolve().parents[1] / "sources" / "sources.json").read_text())
         enabled = [source for source in catalog["sources"] if source.get("enabled")]
-        self.assertEqual(len(enabled), 100)
-        self.assertEqual(len({source["url"] for source in enabled}), 100)
+        self.assertGreaterEqual(len(enabled), 100)
+        self.assertEqual(len({source["url"] for source in enabled}), len(enabled))
 
 
+
+    def test_new_public_sources_are_enabled(self):
+        from pathlib import Path
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "sources" / "sources.json").read_text())
+        enabled_urls = {item["url"] for item in catalog["sources"] if item.get("enabled")}
+        expected = [
+            "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
+            "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Iran.txt",
+            "https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/main/Countries/Germany.txt",
+            "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+            "https://raw.githubusercontent.com/Barabama/FreeNodes/main/nodes/merged.txt",
+            "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/subs.txt",
+            "https://raw.githubusercontent.com/looomix/Node-Configs/main/configs/protocols/AllProtocols.txt",
+            "https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/main/configs.txt",
+            "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
+            "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
+        ]
+        for url in expected:
+            self.assertIn(url, enabled_urls)
 
     def test_barry_far_subscription_catalog_contains_all_57_upstream_files(self):
         from pathlib import Path
