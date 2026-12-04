@@ -1006,6 +1006,25 @@ def main():
     timeout_budget_exhausted = timeout_budget.exhausted
 
     if len(measurements) < int(settings.get("min_pool", 50)):
+        # Record the failed attempt without changing the last successful
+        # publication timestamp or touching any subscription file.
+        previous_status = {}
+        if STATUS_PATH.exists():
+            try:
+                previous_status = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
+            except Exception:
+                previous_status = {}
+        previous_status.update({
+            "last_attempt_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "last_attempt_status": "insufficient_pool",
+            "last_attempt_stable": len(measurements),
+            "last_attempt_timeout_attempts": timeout_attempts_total,
+            "last_attempt_timeout_budget": timeout_limit,
+            "last_attempt_candidates_tested": previous_tested + fresh_tested,
+            "last_attempt_unique_candidates": len(candidates),
+            "previous_subscription_preserved": True,
+        })
+        write_json_atomic(STATUS_PATH, previous_status)
         print(json.dumps({
             "stage": "probe_summary",
             "stable": len(measurements),
@@ -1015,6 +1034,8 @@ def main():
             "previous_tested": previous_tested,
             "fresh_candidates": len(fresh_candidates),
             "fresh_tested": fresh_tested,
+            "preflight_tested": preflight_tested,
+            "preflight_tcp_reachable": preflight_tcp_reachable,
             "source_probe_outcomes": source_probe_outcomes,
         }, ensure_ascii=False))
         raise RuntimeError(
@@ -1056,6 +1077,8 @@ def main():
     status = {
         "status": "ok",
         "updated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "last_attempt_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "last_attempt_status": "ok",
         "sources_enabled": len(enabled),
         "sources_failed": len(source_errors),
         "sources_errors": source_errors,
