@@ -492,6 +492,28 @@ def reserve_port():
     return port
 
 
+def preflight_candidate(uri, timeout=1.0):
+    """Fast TCP reachability and handshake-latency screen; UDP nodes defer to sing-box."""
+    try:
+        outbound = build_outbound(uri)
+    except Exception:
+        return None, "invalid_config"
+    if outbound.get("type") in ("hysteria", "hysteria2", "tuic"):
+        return None, "udp_deferred"
+    host, port = outbound.get("server"), outbound.get("server_port")
+    if not host or not port:
+        return None, "invalid_config"
+    started = time.monotonic()
+    try:
+        with socket.create_connection((host, int(port)), timeout=float(timeout)):
+            pass
+    except TimeoutError:
+        return None, "preflight_no_response"
+    except OSError:
+        return None, "preflight_no_connect"
+    return max(1, round((time.monotonic() - started) * 1000)), "tcp_reachable"
+
+
 def _curl_probe(port, target, timeout):
     started = time.monotonic()
     connect_timeout = min(1.5, max(0.5, float(timeout) * 0.7))
@@ -563,7 +585,7 @@ class TimeoutBudget:
             return self.timeouts >= self.limit
 
 
-def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2, timeout_budget=None):
+def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2, timeout_budget=None, skip_preflight=False):
     """Run independent real HTTPS probes through one isolated sing-box instance."""
     try:
         outbound = build_outbound(uri)
@@ -572,7 +594,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
 
     # A quick TCP reachability gate prevents dead TCP endpoints from consuming
     # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
-    if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria", "hysteria2", "tuic"):
+    if not skip_preflight and outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria", "hysteria2", "tuic"):
         # TCP preflight is a fast reachability filter, not a latency probe.
         # Keep its no-response outcome separate so it cannot consume the strict
         # budget reserved for real HTTPS-through-proxy probe timeouts.
@@ -867,7 +889,7 @@ def main():
     # rotate the tail on later runs to avoid repeatedly probing stale nodes.
     # Only a tiny rotating sample of the last pool is a fallback check;
     # most of the timeout budget stays available for all current source feeds.
-    previous_cap = max(1, int(settings.get("previous_pool_candidate_cap", 4)))
+    previous_cap = max(1, int(settings.get("previous_pool_candidate_cap", 40)))
     if len(previous_candidates) > previous_cap:
         rotation = int(time.time() // 900) % len(previous_candidates)
         rotated_previous = previous_candidates[rotation:] + previous_candidates[:rotation]
@@ -888,6 +910,52 @@ def main():
     timeout = float(settings.get("probe_timeout_seconds", 1.8))
     targets = settings.get("probe_urls") or []
 
+    # Screen every candidate before spending the strict HTTPS timeout budget.
+    # TCP handshake latency gives us a fast ordering signal; UDP protocols are
+    # kept for full sing-box probing rather than being incorrectly TCP-filtered.
+    preflight_tested = 0
+    preflight_tcp_reachable = 0
+    source_priority = {source.get("name", "unknown-source"): int(source.get("priority", 100)) for source in enabled}
+
+    def preflight_batch(batch):
+        nonlocal preflight_tested, preflight_tcp_reachable
+        if not batch:
+            return []
+        outcomes = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(64, len(batch))) as pool:
+            future_map = {pool.submit(preflight_candidate, uri, 1.0): uri for uri in batch}
+            for future in concurrent.futures.as_completed(future_map):
+                uri = future_map[future]
+                try:
+                    latency, outcome = future.result()
+                except Exception:
+                    latency, outcome = None, "probe_error"
+                preflight_tested += 1
+                source_name = candidate_sources.get(uri, "unknown-source")
+                source_counts = source_probe_outcomes.setdefault(source_name, {})
+                source_counts[outcome] = source_counts.get(outcome, 0) + 1
+                probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+                if outcome == "tcp_reachable":
+                    preflight_tcp_reachable += 1
+                    if latency is not None and latency <= max_latency:
+                        outcomes[uri] = (0, latency)
+                    else:
+                        probe_outcomes["preflight_over_limit"] = probe_outcomes.get("preflight_over_limit", 0) + 1
+                elif outcome == "udp_deferred":
+                    outcomes[uri] = (1, source_priority.get(source_name, 100))
+        return sorted(
+            outcomes,
+            key=lambda uri: (
+                outcomes[uri][0],
+                outcomes[uri][1],
+                source_priority.get(candidate_sources.get(uri, "unknown-source"), 100),
+                uri,
+            ),
+        )
+
+    previous_candidates = preflight_batch(previous_candidates)
+    fresh_candidates = preflight_batch(fresh_candidates)
+
     def run_candidate_batch(batch, budget):
         tested = 0
         if not batch or budget.limit <= 0:
@@ -906,7 +974,7 @@ def main():
             offset += wave_size
             with concurrent.futures.ThreadPoolExecutor(max_workers=wave_size) as pool:
                 future_map = {
-                    pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, budget): uri
+                    pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, budget, True): uri
                     for uri in wave
                 }
                 for future in concurrent.futures.as_completed(future_map):
@@ -1000,6 +1068,8 @@ def main():
         "probe_timeout_budget": timeout_limit,
         "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
         "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
+        "preflight_tcp_tested": preflight_tested,
+        "preflight_tcp_reachable": preflight_tcp_reachable,
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
@@ -1008,7 +1078,7 @@ def main():
         "published": count,
         "special_names": special_count,
         "app_compatible_counts": {app: len(lines) for app, lines in app_outputs.items()},
-        "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
+        "latency_method": "all-candidate TCP handshake preflight and latency ordering, followed by sing-box SOCKS proxy with three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
         "probe_workers": workers,
         "probe_rounds": rounds,
         "required_successful_rounds": required_successes,
