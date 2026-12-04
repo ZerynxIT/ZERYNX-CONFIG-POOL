@@ -348,7 +348,8 @@ proxy-groups:
         self.assertIn("https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt", enabled_urls)
         self.assertIn("https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/app/sub.txt", enabled_urls)
-        self.assertIn("https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub4.txt", enabled_urls)
+        self.assertNotIn("https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt", enabled_urls)
 
 
 
