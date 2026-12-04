@@ -841,24 +841,25 @@ def main():
             priority = int(source.get("priority", 100))
             priority_groups.setdefault(priority, []).append(bucket)
 
-    max_candidates = int(settings.get("max_candidates", 1200))
-    per_source_cap = max(1, int(settings.get("per_source_candidate_cap", 100)))
+    # Keep every unique candidate from every enabled source. The global
+    # safety ceiling is deliberately high; per-source truncation is disabled.
+    max_candidates = max(0, int(settings.get("max_candidates", 5000)))
     fresh_candidates = []
     for priority in sorted(priority_groups):
         group_buckets = priority_groups[priority]
         positions = [0] * len(group_buckets)
-        while len(fresh_candidates) < max_candidates:
+        while True:
             added_this_round = False
             for bucket_index, bucket in enumerate(group_buckets):
-                if positions[bucket_index] < min(len(bucket), per_source_cap):
+                if positions[bucket_index] < len(bucket):
                     fresh_candidates.append(bucket[positions[bucket_index]])
                     positions[bucket_index] += 1
                     added_this_round = True
-                    if len(fresh_candidates) >= max_candidates:
+                    if max_candidates and len(fresh_candidates) >= max_candidates:
                         break
-            if not added_this_round:
+            if not added_this_round or (max_candidates and len(fresh_candidates) >= max_candidates):
                 break
-        if len(fresh_candidates) >= max_candidates:
+        if max_candidates and len(fresh_candidates) >= max_candidates:
             break
 
     # The previous published pool is only a fallback sample, not the main
@@ -889,37 +890,50 @@ def main():
         tested = 0
         if not batch or budget.limit <= 0:
             return tested
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(batch))) as pool:
-            future_map = {
-                pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, budget): uri
-                for uri in batch
-            }
-            for future in concurrent.futures.as_completed(future_map):
-                uri = future_map[future]
-                try:
-                    summary, outcome = future.result()
-                except Exception:
-                    summary, outcome = None, "probe_error"
-                tested += 1
-                probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
-                source_name = candidate_sources.get(uri, "unknown-source")
-                source_counts = source_probe_outcomes.setdefault(source_name, {})
-                source_counts[outcome] = source_counts.get(outcome, 0) + 1
-                if summary and summary["latency_ms"] <= max_latency:
-                    measurements[uri] = summary
-                elif summary:
-                    probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
+        # Submit bounded waves only. The previous implementation submitted
+        # hundreds of futures at once; after the timeout budget filled, the
+        # remaining futures were all labelled "budget exhausted" without ever
+        # being tested. Waves ensure every reported test was actually run.
+        offset = 0
+        while offset < len(batch):
+            remaining = budget.limit - budget.timeouts
+            if remaining <= 0:
+                break
+            wave_size = min(workers, remaining, len(batch) - offset)
+            wave = batch[offset:offset + wave_size]
+            offset += wave_size
+            with concurrent.futures.ThreadPoolExecutor(max_workers=wave_size) as pool:
+                future_map = {
+                    pool.submit(probe_detailed, uri, timeout, targets, rounds, required_successes, budget): uri
+                    for uri in wave
+                }
+                for future in concurrent.futures.as_completed(future_map):
+                    uri = future_map[future]
+                    try:
+                        summary, outcome = future.result()
+                    except Exception:
+                        summary, outcome = None, "probe_error"
+                    if outcome == "timeout_budget_exhausted":
+                        continue
+                    tested += 1
+                    probe_outcomes[outcome] = probe_outcomes.get(outcome, 0) + 1
+                    source_name = candidate_sources.get(uri, "unknown-source")
+                    source_counts = source_probe_outcomes.setdefault(source_name, {})
+                    source_counts[outcome] = source_counts.get(outcome, 0) + 1
+                    if summary and summary["latency_ms"] <= max_latency:
+                        measurements[uri] = summary
+                    elif summary:
+                        probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
         return tested
 
-    # Fresh, prioritized feeds get 16 of the 20 strict HTTPS timeout slots.
-    # A small reserve re-checks a rotating sample of the last known-good pool.
-    fresh_budget_limit = min(16, timeout_limit) if fresh_candidates else 0
-    fresh_budget = TimeoutBudget(fresh_budget_limit)
-    fresh_tested = run_candidate_batch(fresh_candidates, fresh_budget)
-    previous_budget = TimeoutBudget(max(0, timeout_limit - fresh_budget.timeouts))
-    previous_tested = run_candidate_batch(previous_candidates, previous_budget)
-    timeout_attempts_total = fresh_budget.timeouts + previous_budget.timeouts
-    timeout_budget_exhausted = timeout_attempts_total >= timeout_limit
+    # Re-check the previous known-good pool first, then spend the remaining
+    # timeout budget on fresh candidates from the complete source catalog.
+    # One shared budget guarantees no more than the configured timeout count.
+    timeout_budget = TimeoutBudget(timeout_limit)
+    previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
+    fresh_tested = run_candidate_batch(fresh_candidates, timeout_budget)
+    timeout_attempts_total = timeout_budget.timeouts
+    timeout_budget_exhausted = timeout_budget.exhausted
 
     if len(measurements) < int(settings.get("min_pool", 50)):
         print(json.dumps({
@@ -987,7 +1001,7 @@ def main():
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
-        "source_priority_ordering": "fresh feeds are tested by ascending priority tier with a per-source cap; previous known-good pool is tested last with remaining timeout budget",
+        "source_priority_ordering": "all unique source candidates are round-robin tested by priority tier without per-source truncation; previous known-good pool is rechecked first, then fresh candidates use the remaining shared timeout budget",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
         "special_names": special_count,
