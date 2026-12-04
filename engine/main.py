@@ -674,6 +674,8 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                         round_errors.append(attempt_errors)
                         if sum(value is not None for value in round_latencies) >= required_successes:
                             break
+                        if timeout_budget is not None and timeout_budget.exhausted:
+                            return None, "timeout_budget_exhausted"
                         return None, "timeout"
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
