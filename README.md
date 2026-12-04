@@ -35,7 +35,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 ## Run
 
-The scheduled workflow uses `*/15 * * * *` (every 15 minutes at :00, :15, :30 and :45 UTC). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group queue refreshes instead of cancelling an active run; newer pending refreshes replace older pending ones. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
+The scheduled workflow uses `3,18,33,48 * * * *` (every 15 minutes at :03, :18, :33 and :48 UTC, staggered away from the top of the hour). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group queue refreshes instead of cancelling an active run; newer pending refreshes replace older pending ones. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
 
 The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed.
 
