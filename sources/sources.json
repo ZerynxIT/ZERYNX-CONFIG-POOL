@@ -681,6 +681,36 @@
       "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
       "priority": 1,
       "enabled": true
+    },
+    {
+      "name": "Nexus Nodes all configurations",
+      "url": "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/all.txt",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "name": "Nexus Nodes lightweight subscription",
+      "url": "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/light.txt",
+      "priority": 0,
+      "enabled": true
+    },
+    {
+      "name": "mrdevmohamed V2ray Config aggregate",
+      "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt",
+      "priority": 2,
+      "enabled": true
+    },
+    {
+      "name": "mrdevmohamed V2ray Config Base64 Sub1",
+      "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub1_base64.txt",
+      "priority": 2,
+      "enabled": true
+    },
+    {
+      "name": "mrdevmohamed V2ray Config Base64 Sub2",
+      "url": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub2_base64.txt",
+      "priority": 2,
+      "enabled": true
     }
   ],
   "settings": {
