@@ -346,6 +346,11 @@ proxy-groups:
             "https://raw.githubusercontent.com/mohammadaz2/v2rayConfigsForYou/main/configs.txt",
             "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0001.txt",
             "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/all-verified/v2ray-base64-0002.txt",
+            "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/all.txt",
+            "https://raw.githubusercontent.com/ninjastrikers/nexus-nodes/main/configs/light.txt",
+            "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt",
+            "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub1_base64.txt",
+            "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/Base64/Sub2_base64.txt",
         ]
         for url in expected:
             self.assertIn(url, enabled_urls)
