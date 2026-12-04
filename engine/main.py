@@ -573,25 +573,19 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     # A quick TCP reachability gate prevents dead TCP endpoints from consuming
     # three full HTTPS timeout windows. UDP-based protocols cannot use this gate.
     if outbound.get("server") and outbound.get("server_port") and outbound.get("type") not in ("hysteria", "hysteria2", "tuic"):
-        if timeout_budget is not None and not timeout_budget.begin():
-            return None, "timeout_budget_exhausted"
+        # TCP preflight is a fast reachability filter, not a latency probe.
+        # Keep its no-response outcome separate so it cannot consume the strict
+        # budget reserved for real HTTPS-through-proxy probe timeouts.
         try:
             with socket.create_connection(
                 (outbound["server"], int(outbound["server_port"])),
-                timeout=min(1.0, max(0.5, float(timeout) * 0.5)),
+                timeout=min(0.6, max(0.25, float(timeout) * 0.25)),
             ):
                 pass
         except TimeoutError:
-            if timeout_budget is not None:
-                timeout_budget.finish("timeout")
-            return None, "preflight_timeout"
+            return None, "preflight_no_response"
         except OSError:
-            if timeout_budget is not None:
-                timeout_budget.finish("unreachable")
             return None, "preflight_no_connect"
-        else:
-            if timeout_budget is not None:
-                timeout_budget.finish("ok")
 
     port = reserve_port()
     config = {
@@ -796,6 +790,15 @@ def main():
     if not fetched:
         raise RuntimeError("All enabled sources failed or returned no supported configurations")
 
+    # Re-test the previous known-good pool after fresh feeds. It is a safety
+    # net when public sources temporarily return fewer usable nodes.
+    previous_items = []
+    if OUTPUT_PATH.exists():
+        try:
+            previous_items = extract_configurations(OUTPUT_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            previous_items = []
+
     # Deduplicate while retaining source buckets, then round-robin them.
     # This prevents the first high-volume feed from starving every later source.
     seen = set()
@@ -804,6 +807,8 @@ def main():
         zip(enabled, fetched_by_source),
         key=lambda pair: int(pair[0].get("priority", 100)),
     )
+    if previous_items:
+        prioritized_sources.append(({"name": "previous-known-good", "priority": 999}, previous_items))
     for source, items in prioritized_sources:
         bucket = []
         for raw_uri in (items or []):
@@ -913,8 +918,10 @@ def main():
         "probe_outcomes": probe_outcomes,
         "probe_timeout_attempts": timeout_budget.timeouts,
         "probe_timeout_budget": timeout_budget.limit,
-        "probe_timeout_guarantee": "hard cap; at most one timeout-prone request per candidate after first timeout",
-        "source_priority_ordering": "lower priority value is tested first",
+        "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
+        "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
+        "previous_known_good_candidates": len(previous_items),
+        "source_priority_ordering": "lower priority value is tested first; previous known-good pool is last-resort intake",
         "probe_timeout_budget_exhausted": timeout_budget.exhausted,
         "published": count,
         "special_names": special_count,
