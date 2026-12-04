@@ -1,40 +1,151 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-03T12:48:26Z",
-  "sources_enabled": 82,
-  "sources_failed": 2,
+  "updated_at_utc": "2026-12-04T15:36:32Z",
+  "sources_enabled": 110,
+  "sources_failed": 10,
   "sources_errors": [
     {
-      "source": "Free-SUB-Link | V2ray-Config main / All_Configs_base64_Sub.txt",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt"
+      "source": "Delta-Kronecker batch 013",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt"
     },
     {
-      "source": "shabane kamaji merged",
-      "error": "ValueError: source exceeds configured size limit"
+      "source": "Delta-Kronecker batch 014",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 008",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 015",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 001",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 003",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 010",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 011",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt"
+    },
+    {
+      "source": "Delta-Kronecker batch 007",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt"
+    },
+    {
+      "source": "sevcator 5ubscrpt10 mini",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt"
     }
   ],
-  "fetched_entries": 265406,
-  "unique_candidates": 1600,
-  "stable_under_2000ms": 141,
+  "fetched_entries": 234396,
+  "unique_candidates": 840,
+  "stable_under_2000ms": 21,
   "probe_outcomes": {
-    "invalid_config": 92,
-    "preflight_no_connect": 577,
-    "startup_failed": 59,
-    "unstable": 471,
-    "ok_3of3": 115,
-    "timeout": 260,
-    "ok_2of3": 26
+    "invalid_config": 9,
+    "startup_failed": 38,
+    "unstable": 53,
+    "timeout": 15,
+    "ok_2of3": 2,
+    "ok_3of3": 19,
+    "preflight_no_response": 137,
+    "timeout_budget_exhausted": 545,
+    "preflight_no_connect": 22
   },
-  "probe_timeout_attempts": 286,
-  "published": 141,
-  "special_names": 55,
+  "source_probe_outcomes": {
+    "morpheusadam v2ray-config best bundle": {
+      "invalid_config": 1,
+      "startup_failed": 2,
+      "unstable": 45,
+      "timeout_budget_exhausted": 52
+    },
+    "BIN-Network verified catalog all.txt": {
+      "timeout": 10,
+      "unstable": 1,
+      "ok_2of3": 2,
+      "ok_3of3": 8,
+      "preflight_no_response": 8,
+      "timeout_budget_exhausted": 15
+    },
+    "Qode curated tested nodes": {
+      "invalid_config": 8,
+      "timeout_budget_exhausted": 88,
+      "unstable": 3,
+      "startup_failed": 1
+    },
+    "Au1rxx verified subscriptions chunk 1": {
+      "timeout_budget_exhausted": 95,
+      "ok_3of3": 2,
+      "preflight_no_connect": 3
+    },
+    "Au1rxx verified subscriptions chunk 2": {
+      "timeout_budget_exhausted": 83,
+      "preflight_no_response": 9,
+      "timeout": 3,
+      "startup_failed": 4,
+      "ok_3of3": 1
+    },
+    "SoliSpirit V2Ray configs Iran": {
+      "startup_failed": 4,
+      "timeout_budget_exhausted": 22,
+      "preflight_no_connect": 11,
+      "preflight_no_response": 63
+    },
+    "Barabama FreeNodes merged": {
+      "timeout_budget_exhausted": 78,
+      "startup_failed": 5,
+      "preflight_no_response": 2
+    },
+    "morpheusadam Iran bundle": {
+      "preflight_no_connect": 7,
+      "timeout_budget_exhausted": 54,
+      "preflight_no_response": 14,
+      "startup_failed": 11
+    },
+    "SoliSpirit V2Ray configs Germany": {
+      "preflight_no_response": 31,
+      "startup_failed": 11,
+      "preflight_no_connect": 1,
+      "timeout_budget_exhausted": 42
+    },
+    "previous-known-good": {
+      "preflight_no_response": 10,
+      "unstable": 4,
+      "timeout_budget_exhausted": 16,
+      "ok_3of3": 8,
+      "timeout": 2
+    }
+  },
+  "probe_timeout_attempts": 18,
+  "probe_timeout_budget": 20,
+  "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
+  "preflight_no_response": 137,
+  "previous_known_good_candidates": 40,
+  "previous_known_good_tested": 40,
+  "fresh_candidates_tested": 800,
+  "source_priority_ordering": "fresh feeds are tested by ascending priority tier with a per-source cap; previous known-good pool is tested last with remaining timeout budget",
+  "probe_timeout_budget_exhausted": false,
+  "published": 21,
+  "special_names": 0,
+  "app_compatible_counts": {
+    "NPV-TUNNEL": 21,
+    "V2BOX": 21,
+    "V2RAYNG": 21
+  },
   "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
-  "probe_workers": 24,
+  "probe_workers": 8,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 40,
-  "latency_max_ms": 1595,
-  "selected_median_latency_ms": 377,
-  "selected_successful_rounds": 397,
-  "selected_jitter_median_ms": 64
+  "latency_min_ms": 122,
+  "latency_max_ms": 1072,
+  "selected_median_latency_ms": 483,
+  "selected_successful_rounds": 61,
+  "selected_jitter_median_ms": 111
 }
