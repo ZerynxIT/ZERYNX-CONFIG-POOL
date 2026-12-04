@@ -115,5 +115,13 @@
   "latency_max_ms": 1178,
   "selected_median_latency_ms": 648,
   "selected_successful_rounds": 48,
-  "selected_jitter_median_ms": 278
+  "selected_jitter_median_ms": 278,
+  "last_attempt_utc": "2026-12-04T16:10:13Z",
+  "last_attempt_status": "insufficient_pool",
+  "last_attempt_stable": 11,
+  "last_attempt_timeout_attempts": 20,
+  "last_attempt_timeout_budget": 20,
+  "last_attempt_candidates_tested": 1441,
+  "last_attempt_unique_candidates": 107011,
+  "previous_subscription_preserved": true
 }
