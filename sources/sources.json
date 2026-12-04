@@ -543,7 +543,7 @@
     {
       "name": "PSG lite Xray normal mix",
       "url": "https://raw.githubusercontent.com/itsyebekhe/PSG/main/lite/subscriptions/xray/normal/mix",
-      "enabled": true,
+      "enabled": false,
       "priority": 1
     },
     {
@@ -561,7 +561,7 @@
     {
       "name": "mahdibland ShadowsocksAggregator Eternity",
       "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 1
     },
     {
@@ -573,7 +573,7 @@
     {
       "name": "MahsaNetConfigTopic Xray final",
       "url": "https://raw.githubusercontent.com/MahsaNetConfigTopic/config/refs/heads/main/xray_final.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 1
     },
     {
@@ -587,6 +587,24 @@
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt",
       "enabled": true,
       "priority": 0
+    },
+    {
+      "name": "barry-far V2ray-Config Sub1",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub1.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "barry-far V2ray-Config Sub2",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub2.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "barry-far V2ray-Config Sub3",
+      "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub3.txt",
+      "enabled": true,
+      "priority": 1
     }
   ],
   "settings": {
