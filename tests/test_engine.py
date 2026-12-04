@@ -16,7 +16,8 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("min_pool"), 50)
         self.assertEqual(settings.get("max_pool"), 200)
         self.assertEqual(settings.get("max_latency_ms"), 2000)
-        self.assertEqual(settings.get("max_timeout_attempts"), 20)
+        self.assertEqual(settings.get("max_timeout_attempts"), 500)
+        self.assertGreaterEqual(settings.get("probe_timeout_seconds"), settings.get("max_latency_ms") / 1000)
 
 
     def test_candidate_intake_has_no_per_source_truncation(self):
