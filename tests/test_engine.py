@@ -25,6 +25,26 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("max_candidates"), 0)  # zero means no global candidate truncation
         self.assertNotIn("per_source_candidate_cap", settings)
 
+    def test_tcp_preflight_measures_handshake_latency(self):
+        from engine.main import preflight_candidate
+        with (
+            patch("engine.main.build_outbound", return_value={
+                "type": "vless", "server": "example.com", "server_port": 443
+            }),
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main.time.monotonic", side_effect=[10.0, 10.123]),
+        ):
+            latency, outcome = preflight_candidate("vless://id@example.com:443")
+        self.assertEqual(latency, 123)
+        self.assertEqual(outcome, "tcp_reachable")
+
+    def test_udp_preflight_defers_to_real_proxy_probe(self):
+        from engine.main import preflight_candidate
+        with patch("engine.main.build_outbound", return_value={
+            "type": "hysteria2", "server": "example.com", "server_port": 443
+        }):
+            self.assertEqual(preflight_candidate("hysteria2://pass@example.com:443"), (None, "udp_deferred"))
+
     def test_extract_clash_yaml_proxy_types(self):
         from engine.main import extract_configurations
         payload = """
