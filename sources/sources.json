@@ -753,13 +753,13 @@
     "timeout_seconds": 10,
     "max_response_bytes": 12000000,
     "retries": 0,
-    "max_candidates": 1200,
+    "max_candidates": 5000,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
     "probe_timeout_seconds": 1.5,
-    "concurrency": 8,
+    "concurrency": 10,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
@@ -769,8 +769,7 @@
     ],
     "probe_rounds": 3,
     "min_successful_rounds": 2,
-    "max_timeout_attempts": 20,
-    "per_source_candidate_cap": 40
+    "max_timeout_attempts": 20
   },
   "subscription_links": [
     {
