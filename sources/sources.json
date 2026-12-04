@@ -571,7 +571,7 @@
     {
       "name": "Everyday-VPN main subscription",
       "url": "https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 30
     },
     {
