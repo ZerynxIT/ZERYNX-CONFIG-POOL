@@ -861,6 +861,15 @@ def main():
         if len(fresh_candidates) >= max_candidates:
             break
 
+    # The previous published pool is only a fallback sample, not the main
+    # workload. Its output is latency-sorted, so keep its best 40 entries and
+    # rotate the tail on later runs to avoid repeatedly probing stale nodes.
+    previous_cap = max(10, int(settings.get("previous_pool_candidate_cap", 40)))
+    if len(previous_candidates) > previous_cap:
+        rotation = int(time.time() // 900) % len(previous_candidates)
+        rotated_previous = previous_candidates[rotation:] + previous_candidates[:rotation]
+        previous_candidates = rotated_previous[:previous_cap]
+
     candidates = previous_candidates + fresh_candidates
     if not candidates:
         raise RuntimeError("No supported, unique configuration URIs were collected")
@@ -902,9 +911,9 @@ def main():
                     probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
         return tested
 
-    # Fresh, prioritized feeds get the first 15 timeout slots. The previous
-    # known-good pool is tested afterward with whatever budget remains.
-    fresh_budget_limit = min(15, timeout_limit) if fresh_candidates else 0
+    # Fresh, prioritized feeds get 16 of the 20 strict HTTPS timeout slots.
+    # A small reserve re-checks a rotating sample of the last known-good pool.
+    fresh_budget_limit = min(16, timeout_limit) if fresh_candidates else 0
     fresh_budget = TimeoutBudget(fresh_budget_limit)
     fresh_tested = run_candidate_batch(fresh_candidates, fresh_budget)
     previous_budget = TimeoutBudget(max(0, timeout_limit - fresh_budget.timeouts))
