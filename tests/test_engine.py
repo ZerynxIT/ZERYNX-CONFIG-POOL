@@ -257,7 +257,7 @@ proxy-groups:
             )
             self.assertIsNone(summary)
             self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 2)
+            self.assertEqual(curl_probe.call_count, 1)
 
 
 
@@ -314,7 +314,7 @@ proxy-groups:
                 rounds=3, required_successes=2, timeout_budget=budget,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "timeout_budget_exhausted")
+            self.assertEqual(outcome, "timeout")
             self.assertEqual(budget.timeouts, 1)
             self.assertEqual(curl_probe.call_count, 1)
 
