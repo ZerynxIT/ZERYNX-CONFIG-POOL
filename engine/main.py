@@ -972,6 +972,20 @@ def main():
     previous_candidates = preflight_batch(previous_candidates)
     fresh_candidates = preflight_batch(fresh_candidates)
 
+    # Rotate through the complete preflighted candidate pool across runs.
+    # This prevents high-priority feeds from monopolizing the timeout budget
+    # and guarantees lower-priority source buckets get a full-probe turn.
+    prior_status = {}
+    if STATUS_PATH.exists():
+        try:
+            prior_status = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            prior_status = {}
+    fresh_cursor = 0
+    if fresh_candidates:
+        fresh_cursor = int(prior_status.get("fresh_candidate_cursor", 0)) % len(fresh_candidates)
+        fresh_candidates = fresh_candidates[fresh_cursor:] + fresh_candidates[:fresh_cursor]
+
     def run_candidate_batch(batch, budget):
         tested = 0
         if not batch or budget.limit <= 0:
@@ -1038,6 +1052,9 @@ def main():
             "last_attempt_timeout_budget": timeout_limit,
             "last_attempt_candidates_tested": previous_tested + fresh_tested,
             "last_attempt_unique_candidates": len(candidates),
+            "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
+            "fresh_candidate_total": len(fresh_candidates),
+            "last_attempt_fresh_candidates_tested": fresh_tested,
             "previous_subscription_preserved": True,
         })
         write_json_atomic(STATUS_PATH, previous_status)
@@ -1112,7 +1129,9 @@ def main():
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
-        "source_priority_ordering": "all unique candidates are preflighted; reachable TCP nodes are latency-ranked within each source and source buckets are interleaved round-robin by priority tier, with UDP nodes deferred to sing-box; previous known-good pool is rechecked first",
+        "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
+        "fresh_candidate_total": len(fresh_candidates),
+        "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
         "special_names": special_count,
