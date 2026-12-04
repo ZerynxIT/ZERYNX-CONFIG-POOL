@@ -445,55 +445,55 @@
     {
       "name": "Delta-Kronecker batch 013",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 014",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 015",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 001",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 003",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 008",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 007",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 011",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 010",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 5
     },
     {
