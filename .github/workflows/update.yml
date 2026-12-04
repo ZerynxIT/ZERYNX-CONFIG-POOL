@@ -10,7 +10,7 @@ on:
       - "tests/**"
       - "requirements.txt"
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
