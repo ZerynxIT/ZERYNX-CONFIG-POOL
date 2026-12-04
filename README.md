@@ -1,6 +1,6 @@
 # ZERYNX CONFIG POOL
 
-Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 100 enabled public source feeds; no Pages, Worker, VPS, or dashboard is required.
+Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across exactly 100 enabled, unique public source feeds; no Pages, Worker, VPS, or dashboard is required.
 
 ## Output
 
@@ -12,7 +12,7 @@ Raw output URL:
 
 ## Pipeline
 
-1. Fetch 100 enabled public sources with bounded response sizes and a 10-second read timeout; failed sources are isolated.
+1. Fetch exactly 100 enabled, unique public source feeds with bounded response sizes and a 10-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
 4. Test candidates concurrently through isolated sing-box SOCKS instances (12 probe workers to reduce runner contention).
@@ -35,7 +35,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 ## Run
 
-The scheduled workflow runs every 15 minutes. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
+The scheduled workflow uses `*/15 * * * *` (every 15 minutes at :00, :15, :30 and :45 UTC). GitHub may delay scheduled starts during busy periods, so exact wall-clock start times cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent normal runs from overlapping. You can also use **Actions → ZERYNX Pool Update → Run workflow**.
 
 The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed.
 
@@ -63,6 +63,17 @@ Use the raw subscription URL that matches your app; each file contains only vali
 
 Add the matching URL as a subscription in the client. A client-specific list avoids showing entries the selected app cannot import.
 
+
+## Barry-Far source integration
+
+The pool now uses Barry-Far's two aggregate subscription feeds as active inputs:
+- https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt
+- https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt
+
+All 57 subscription-file URLs present in the upstream repository tree (aggregate, split, protocol-specific and Base64 files) are registered in the `subscription_links` section of `sources/sources.json`. The two aggregate feeds are used for ingestion to avoid downloading dozens of overlapping split files on every 15-minute cycle. The individual subscription URLs remain catalogued for direct use and future source rotation.
+
+The collector URLs embedded in Barry-Far's `Files/app.py` were audited too. Any missing feeds were added to the active source catalog; existing matching feeds were retained and prioritized. The catalog keeps exactly 100 enabled unique feeds, replacing stale/oversized mirror entries rather than inflating the active count with duplicate downloads.
+
 ## Timeout protection
 
-Each workflow run has a hard budget of 20 actual ping/probe timeout events across TCP preflight and HTTPS proxy probes. A candidate is stopped after its first timed-out probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. Once the budget is consumed, new timeout-prone probes stop. The engine prioritizes feeds marked with a lower `priority` value, then round-robins across source buckets. If at least 50 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately and are not mislabeled as timeouts. Source-download failures are separately reported under `sources_errors` and are not part of the 20 ping-timeout budget.
+Each workflow run has a hard budget of 20 actual HTTPS-through-proxy probe timeout events. TCP preflight is a separate, fast reachability filter: no-response results are counted under `preflight_no_response` and do not consume the ping-timeout budget. A candidate is stopped after its first timed-out HTTPS probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. The budget reserves capacity for in-flight requests, so concurrent probes cannot push the HTTPS timeout count above 20. Once the budget is consumed, new HTTPS probes stop. The engine prioritizes feeds marked with a lower `priority` value, then round-robins across source buckets, and re-tests the previous known-good pool as a last resort. If at least 50 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately. Source-download failures are separately reported under `sources_errors` and are not part of the 20 HTTPS-probe-timeout budget.
