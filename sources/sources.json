@@ -361,9 +361,10 @@
       "enabled": true
     },
     {
-      "name": "morpheusadam v2ray-config all",
-      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/all.txt",
-      "enabled": true
+      "name": "morpheusadam v2ray-config best bundle",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
+      "enabled": true,
+      "priority": 1
     },
     {
       "name": "shahin8920 Free-Configs URI",
@@ -414,25 +415,133 @@
       "name": "liMilCo v2r best",
       "url": "https://raw.githubusercontent.com/liMilCo/v2r/main/best.txt",
       "enabled": true
+    },
+    {
+      "name": "morpheusadam lite bundle",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/lite.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "morpheusadam mini bundle",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/mini.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "morpheusadam Iran bundle",
+      "url": "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 013",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 014",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 015",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 001",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 003",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 008",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 007",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 011",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "Delta-Kronecker batch 010",
+      "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "coldwater-10 V2ray-Config Sub7",
+      "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub7.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "coldwater-10 V2ray-Config Sub10",
+      "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub10.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "coldwater-10 V2ray-Config Sub6",
+      "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub6.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "sevcator 5ubscrpt10 mini",
+      "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "TheCrowCreature trojan feed",
+      "url": "https://raw.githubusercontent.com/TheCrowCreature/v2rayExtractor/refs/heads/main/trojan.html",
+      "enabled": true,
+      "priority": 1
+    },
+    {
+      "name": "10Dream sub-mod Trojan collector",
+      "url": "https://raw.githubusercontent.com/10Dream/sub-mod/main/sub/normal/10ium-telegram-configs-collector-trojan",
+      "enabled": true,
+      "priority": 1
     }
   ],
   "settings": {
-    "timeout_seconds": 22,
+    "timeout_seconds": 10,
     "max_response_bytes": 12000000,
-    "retries": 2,
-    "max_candidates": 1600,
+    "retries": 0,
+    "max_candidates": 2400,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 2,
-    "concurrency": 24,
+    "probe_timeout_seconds": 1.8,
+    "concurrency": 12,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
-      "https://www.gstatic.com/generate_204",
       "https://cp.cloudflare.com/generate_204",
-      "https://www.google.com/generate_204"
+      "https://www.google.com/generate_204",
+      "https://www.gstatic.com/generate_204"
     ],
     "probe_rounds": 3,
     "min_successful_rounds": 2,
