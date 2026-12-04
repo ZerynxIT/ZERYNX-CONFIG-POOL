@@ -625,7 +625,7 @@
     {
       "name": "Qode curated tested nodes",
       "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt",
-      "enabled": true,
+      "enabled": false,
       "priority": 80
     },
     {
@@ -741,6 +741,12 @@
       "url": "https://raw.githubusercontent.com/BIN-Network/Free-VPN-Configs/main/catalog/hysteria2.txt",
       "enabled": true,
       "priority": 0
+    },
+    {
+      "name": "Qode full live-node catalog",
+      "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_full.txt",
+      "enabled": true,
+      "priority": 1
     }
   ],
   "settings": {
