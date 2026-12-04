@@ -198,7 +198,7 @@ proxy-groups:
                 ["https://one.invalid/generate_204"], rounds=3, required_successes=2,
             )
             self.assertIsNone(summary)
-            self.assertEqual(outcome, "preflight_timeout")
+            self.assertEqual(outcome, "preflight_no_response")
             popen.assert_not_called()
 
     def test_probe_stops_after_two_failed_rounds_when_two_successes_are_required(self):
@@ -241,14 +241,14 @@ proxy-groups:
         self.assertTrue(all(URI_RE.fullmatch(uri) for uri in npv + v2box + v2rayng))
 
 
-    def test_timeout_budget_also_caps_tcp_preflight_timeouts(self):
+    def test_tcp_preflight_no_response_does_not_consume_ping_timeout_budget(self):
         from engine.main import probe_detailed, TimeoutBudget
         budget = TimeoutBudget(1)
         with (
             patch("engine.main.build_outbound", return_value={
                 "type": "vless", "tag": "proxy", "server": "dead.example", "server_port": 443
             }),
-            patch("engine.main.socket.create_connection", side_effect=TimeoutError("timed out")) as connect,
+            patch("engine.main.socket.create_connection", side_effect=TimeoutError("connect timed out")) as connect,
         ):
             _, first = probe_detailed(
                 "vless://id@dead.example:443", 2.2, timeout_budget=budget
@@ -256,10 +256,10 @@ proxy-groups:
             _, second = probe_detailed(
                 "vless://id@dead.example:443", 2.2, timeout_budget=budget
             )
-            self.assertEqual(first, "preflight_timeout")
-            self.assertEqual(second, "timeout_budget_exhausted")
-            self.assertEqual(budget.timeouts, 1)
-            self.assertEqual(connect.call_count, 1)
+            self.assertEqual(first, "preflight_no_response")
+            self.assertEqual(second, "preflight_no_response")
+            self.assertEqual(budget.timeouts, 0)
+            self.assertEqual(connect.call_count, 2)
 
     def test_timeout_budget_stops_after_limit(self):
         from engine.main import probe_detailed, TimeoutBudget
@@ -328,6 +328,27 @@ proxy-groups:
         enabled = [source for source in catalog["sources"] if source.get("enabled")]
         self.assertEqual(len(enabled), 100)
         self.assertEqual(len({source["url"] for source in enabled}), 100)
+
+
+
+    def test_barry_far_subscription_catalog_contains_all_57_upstream_files(self):
+        from pathlib import Path
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "sources" / "sources.json").read_text())
+        links = catalog.get("subscription_links", [])
+        self.assertEqual(len(links), 57)
+        self.assertEqual(len({item["url"] for item in links}), 57)
+        self.assertTrue(any(item["url"].endswith("/All_Configs_Sub.txt") for item in links))
+        self.assertTrue(any("/Base64/Sub34_base64.txt" in item["url"] for item in links))
+        self.assertTrue(any("/Sub18.txt" in item["url"] for item in links))
+
+    def test_barry_far_aggregate_feeds_and_embedded_collector_feeds_are_enabled(self):
+        from pathlib import Path
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "sources" / "sources.json").read_text())
+        enabled_urls = {item["url"] for item in catalog["sources"] if item.get("enabled")}
+        self.assertIn("https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_base64_Sub.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/mahsanet/MahsaFreeConfig/refs/heads/main/app/sub.txt", enabled_urls)
+        self.assertIn("https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt", enabled_urls)
 
 
 
