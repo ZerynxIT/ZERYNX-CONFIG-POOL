@@ -10,6 +10,14 @@ from engine.main import (
 
 
 class EngineTests(unittest.TestCase):
+    def test_pool_settings_enforce_subscription_quality_bounds(self):
+        from engine.main import load_settings
+        _, settings = load_settings()
+        self.assertEqual(settings.get("min_pool"), 50)
+        self.assertEqual(settings.get("max_pool"), 200)
+        self.assertEqual(settings.get("max_latency_ms"), 2000)
+        self.assertEqual(settings.get("max_timeout_attempts"), 20)
+
 
     def test_extract_clash_yaml_proxy_types(self):
         from engine.main import extract_configurations
