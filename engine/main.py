@@ -1114,7 +1114,7 @@ def main():
         "source_probe_outcomes": source_probe_outcomes,
         "probe_timeout_attempts": timeout_attempts_total,
         "probe_timeout_budget": timeout_limit,
-        "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
+        "probe_timeout_guarantee": f"hard cap of {timeout_limit} actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
         "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
         "preflight_tcp_tested": preflight_tested,
         "preflight_tcp_reachable": preflight_tcp_reachable,
