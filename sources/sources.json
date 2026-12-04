@@ -44,7 +44,7 @@
     {
       "name": "Epodonios v2ray-configs",
       "url": "https://raw.githubusercontent.com/Epodonios/v2ray-configs/refs/heads/main/Sub1.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "MatinGhanbari super-sub",
@@ -59,7 +59,7 @@
     {
       "name": "shabane kamaji merged",
       "url": "https://raw.githubusercontent.com/shabane/kamaji/refs/heads/master/hub/merged.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "miladtahanian Config-Collector",
@@ -241,42 +241,42 @@
     {
       "name": "Free-SUB-Link | V2ray-Config main / All_Configs_Sub.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_Sub.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config main / All_Configs_base64_Sub.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vmess.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vmess.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vless.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/vless.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / trojan.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / ss.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/ss.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / tuic.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/tuic.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / hysteria2.txt",
       "url": "https://raw.githubusercontent.com/10ium/V2ray-Config/main/Splitted-By-Protocol/hysteria2.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | multi-proxy-config-fetcher proxy_configs.txt",
@@ -291,7 +291,7 @@
     {
       "name": "Free-SUB-Link | Iran scrape Iran.txt",
       "url": "https://raw.githubusercontent.com/vpnclashfa-backup/ScrapeAndCategorize/refs/heads/main/output_base64_countries/Iran.txt",
-      "enabled": false
+      "enabled": true
     },
     {
       "name": "Free-SUB-Link | V2Hub merged",
@@ -445,61 +445,61 @@
     {
       "name": "Delta-Kronecker batch 013",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 014",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 015",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 001",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 003",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 008",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 007",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 011",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "Delta-Kronecker batch 010",
       "url": "https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 5
     },
     {
       "name": "coldwater-10 V2ray-Config Sub7",
       "url": "https://raw.githubusercontent.com/coldwater-10/V2ray-Config/main/Sub7.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 80
     },
     {
@@ -517,7 +517,7 @@
     {
       "name": "sevcator 5ubscrpt10 mini",
       "url": "https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 15
     },
     {
@@ -547,7 +547,7 @@
     {
       "name": "PSG lite Xray normal mix",
       "url": "https://raw.githubusercontent.com/itsyebekhe/PSG/main/lite/subscriptions/xray/normal/mix",
-      "enabled": false,
+      "enabled": true,
       "priority": 25
     },
     {
@@ -565,19 +565,19 @@
     {
       "name": "mahdibland ShadowsocksAggregator Eternity",
       "url": "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 1
     },
     {
       "name": "Everyday-VPN main subscription",
       "url": "https://raw.githubusercontent.com/Everyday-VPN/Everyday-VPN/main/subscription/main.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 30
     },
     {
       "name": "MahsaNetConfigTopic Xray final",
       "url": "https://raw.githubusercontent.com/MahsaNetConfigTopic/config/refs/heads/main/xray_final.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 1
     },
     {
@@ -625,7 +625,7 @@
     {
       "name": "Qode curated tested nodes",
       "url": "https://raw.githubusercontent.com/q31r/Qode-free-v2ray-proxy/main/nodes_curated.txt",
-      "enabled": false,
+      "enabled": true,
       "priority": 80
     },
     {
@@ -750,16 +750,16 @@
     }
   ],
   "settings": {
-    "timeout_seconds": 10,
-    "max_response_bytes": 12000000,
-    "retries": 0,
+    "timeout_seconds": 15,
+    "max_response_bytes": 32000000,
+    "retries": 1,
     "max_candidates": 0,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
     "probe_timeout_seconds": 2.5,
-    "concurrency": 16,
+    "concurrency": 24,
     "germany_weight": 4,
     "other_flag_weight": 1,
     "probe_urls": [
@@ -767,9 +767,9 @@
       "https://www.google.com/generate_204",
       "https://www.gstatic.com/generate_204"
     ],
-    "probe_rounds": 3,
-    "min_successful_rounds": 2,
-    "max_timeout_attempts": 500,
+    "probe_rounds": 5,
+    "min_successful_rounds": 4,
+    "max_timeout_attempts": 150,
     "previous_pool_candidate_cap": 40
   },
   "subscription_links": [
