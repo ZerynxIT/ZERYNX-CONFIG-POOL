@@ -1,65 +1,75 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-04T15:40:19Z",
+  "updated_at_utc": "2026-12-04T15:41:39Z",
   "sources_enabled": 110,
   "sources_failed": 0,
   "sources_errors": [],
-  "fetched_entries": 240929,
+  "fetched_entries": 240796,
   "unique_candidates": 824,
-  "stable_under_2000ms": 13,
+  "stable_under_2000ms": 16,
   "probe_outcomes": {
     "invalid_config": 10,
-    "unstable": 75,
-    "startup_failed": 30,
-    "timeout": 14,
-    "preflight_no_response": 69,
-    "ok_3of3": 11,
-    "ok_2of3": 2,
-    "timeout_budget_exhausted": 600,
-    "preflight_no_connect": 13
+    "unstable": 106,
+    "preflight_no_response": 72,
+    "startup_failed": 27,
+    "timeout": 16,
+    "ok_3of3": 16,
+    "preflight_no_connect": 16,
+    "timeout_budget_exhausted": 561
   },
   "source_probe_outcomes": {
     "morpheusadam v2ray-config best bundle": {
       "invalid_config": 1,
-      "unstable": 39,
+      "unstable": 52,
       "startup_failed": 2,
-      "timeout_budget_exhausted": 58
+      "timeout_budget_exhausted": 45
     },
     "Nexus Nodes lightweight subscription": {
-      "unstable": 35,
-      "timeout": 2,
-      "timeout_budget_exhausted": 51,
+      "unstable": 45,
+      "timeout": 3,
+      "timeout_budget_exhausted": 40,
       "startup_failed": 7
     },
+    "BIN-Network verified VLESS catalog": {
+      "preflight_no_response": 2,
+      "timeout": 1,
+      "ok_3of3": 1
+    },
+    "BIN-Network verified Hysteria2 catalog": {
+      "timeout": 1
+    },
     "BIN-Network verified catalog all.txt": {
-      "timeout": 10,
-      "unstable": 1,
-      "preflight_no_response": 8,
-      "ok_3of3": 7,
-      "ok_2of3": 1,
-      "timeout_budget_exhausted": 3
+      "timeout": 7,
+      "unstable": 2,
+      "ok_3of3": 10,
+      "preflight_no_response": 7,
+      "preflight_no_connect": 4,
+      "timeout_budget_exhausted": 2
     },
     "Qode curated tested nodes": {
       "invalid_config": 8,
-      "timeout_budget_exhausted": 91,
+      "timeout_budget_exhausted": 86,
+      "unstable": 5,
       "startup_failed": 1
+    },
+    "Nexus Nodes all configurations": {
+      "timeout_budget_exhausted": 90,
+      "unstable": 2,
+      "startup_failed": 8
     },
     "Au1rxx verified subscriptions chunk 1": {
       "timeout_budget_exhausted": 96,
+      "timeout": 1,
+      "ok_3of3": 1,
       "preflight_no_connect": 1,
-      "timeout": 2,
       "preflight_no_response": 1
     },
-    "Nexus Nodes all configurations": {
-      "timeout_budget_exhausted": 92,
-      "startup_failed": 8
-    },
     "Au1rxx verified subscriptions chunk 2": {
-      "timeout_budget_exhausted": 88,
-      "preflight_no_response": 5,
-      "startup_failed": 5,
-      "ok_2of3": 1,
-      "preflight_no_connect": 1
+      "timeout_budget_exhausted": 85,
+      "preflight_no_response": 8,
+      "timeout": 2,
+      "startup_failed": 4,
+      "ok_3of3": 1
     },
     "mrdevmohamed V2ray Config Base64 Sub1": {
       "invalid_config": 1
@@ -67,42 +77,43 @@
     "SoliSpirit V2Ray configs Iran": {
       "startup_failed": 4,
       "timeout_budget_exhausted": 18,
-      "preflight_no_connect": 11,
-      "preflight_no_response": 54
+      "preflight_no_response": 51,
+      "preflight_no_connect": 11
     },
     "mrdevmohamed V2ray Config aggregate": {
-      "startup_failed": 3,
-      "timeout_budget_exhausted": 83,
-      "preflight_no_response": 1
+      "timeout_budget_exhausted": 79,
+      "startup_failed": 1,
+      "preflight_no_response": 3
     },
     "previous-known-good": {
       "timeout_budget_exhausted": 20,
-      "ok_3of3": 4
+      "timeout": 1,
+      "ok_3of3": 3
     }
   },
-  "probe_timeout_attempts": 16,
+  "probe_timeout_attempts": 17,
   "probe_timeout_budget": 20,
   "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
-  "preflight_no_response": 69,
+  "preflight_no_response": 72,
   "previous_known_good_candidates": 24,
   "previous_known_good_tested": 24,
   "fresh_candidates_tested": 800,
   "source_priority_ordering": "fresh feeds are tested by ascending priority tier with a per-source cap; previous known-good pool is tested last with remaining timeout budget",
   "probe_timeout_budget_exhausted": false,
-  "published": 13,
+  "published": 16,
   "special_names": 0,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 13,
-    "V2BOX": 13,
-    "V2RAYNG": 13
+    "NPV-TUNNEL": 16,
+    "V2BOX": 16,
+    "V2RAYNG": 16
   },
   "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
   "probe_workers": 8,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 254,
-  "latency_max_ms": 1252,
+  "latency_min_ms": 278,
+  "latency_max_ms": 1178,
   "selected_median_latency_ms": 648,
-  "selected_successful_rounds": 37,
-  "selected_jitter_median_ms": 280
+  "selected_successful_rounds": 48,
+  "selected_jitter_median_ms": 278
 }
