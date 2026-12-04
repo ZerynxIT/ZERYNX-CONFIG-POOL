@@ -683,16 +683,21 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
                         budget_exhausted = True
                         break
                     if round_error == "timeout":
-                        # One timed-out request rejects this candidate immediately.
-                        # This prevents repeated waits on the same dead/filtered node
-                        # and makes the per-run timeout budget a hard upper bound.
+                        # A single timeout must not reject a candidate when enough
+                        # independent rounds remain to satisfy the 2-of-3 rule.
+                        # Never stack another wait against the same target; move on
+                        # to the next independent round instead.
                         round_latencies.append(None)
                         round_errors.append(attempt_errors)
-                        if sum(value is not None for value in round_latencies) >= required_successes:
+                        successes = sum(value is not None for value in round_latencies)
+                        if successes >= required_successes:
                             break
+                        remaining_rounds = max(0, int(rounds) - len(round_latencies))
+                        if successes + remaining_rounds < required_successes:
+                            return None, "timeout"
                         if timeout_budget is not None and timeout_budget.exhausted:
                             return None, "timeout_budget_exhausted"
-                        return None, "timeout"
+                        continue
                     if round_latency is None and round_error != "timeout" and len(targets) > 1:
                         fallback = targets[(target_index + 1) % len(targets)]
                         round_latency, fallback_error = budgeted_probe(fallback)
