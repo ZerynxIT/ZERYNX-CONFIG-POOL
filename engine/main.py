@@ -915,7 +915,6 @@ def main():
     # kept for full sing-box probing rather than being incorrectly TCP-filtered.
     preflight_tested = 0
     preflight_tcp_reachable = 0
-    source_priority = {source.get("name", "unknown-source"): int(source.get("priority", 100)) for source in enabled}
 
     def preflight_batch(batch):
         nonlocal preflight_tested, preflight_tcp_reachable
@@ -960,12 +959,15 @@ def main():
         for source_name, bucket in source_buckets.items():
             bucket.sort(key=lambda uri: (eligible[uri][0], uri))
         ordered = []
+        positions = {source_name: 0 for source_name in source_order}
         while True:
             added = False
             for source_name in source_order:
                 bucket = source_buckets[source_name]
-                if bucket:
-                    ordered.append(bucket.pop(0))
+                position = positions[source_name]
+                if position < len(bucket):
+                    ordered.append(bucket[position])
+                    positions[source_name] = position + 1
                     added = True
             if not added:
                 break
