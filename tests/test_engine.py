@@ -198,7 +198,7 @@ proxy-groups:
             self.assertEqual(outcome, "ok_3of3")
             self.assertEqual(curl_probe.call_count, 4)
 
-    def test_probe_timeout_does_not_stack_a_fallback_timeout(self):
+    def test_one_timeout_still_allows_two_successful_independent_rounds(self):
         from engine.main import probe_detailed
         with (
             patch("engine.main.build_outbound", return_value={"type": "vless", "tag": "proxy"}),
@@ -215,9 +215,10 @@ proxy-groups:
                  "https://three.invalid/generate_204"],
                 rounds=3, required_successes=2,
             )
-            self.assertIsNone(summary)
-            self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 1)
+            self.assertEqual(summary["latency_ms"], 90)
+            self.assertEqual(summary["successful_rounds"], 2)
+            self.assertEqual(outcome, "ok_2of3")
+            self.assertEqual(curl_probe.call_count, 3)
 
     def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
         from engine.main import probe_detailed
@@ -255,7 +256,7 @@ proxy-groups:
             )
             self.assertIsNone(summary)
             self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 1)
+            self.assertEqual(curl_probe.call_count, 2)
 
 
 
