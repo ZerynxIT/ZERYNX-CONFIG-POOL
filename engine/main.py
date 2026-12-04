@@ -922,9 +922,26 @@ def main():
     timeout = float(settings.get("probe_timeout_seconds", 1.8))
     targets = settings.get("probe_urls") or []
 
-    # Screen every candidate before spending the strict HTTPS timeout budget.
-    # TCP handshake latency gives us a fast ordering signal; UDP protocols are
-    # kept for full sing-box probing rather than being incorrectly TCP-filtered.
+    # Preflight is deliberately bounded per run. Some feeds contain tens of
+    # thousands of unique URIs; probing every TCP endpoint on every refresh stalls
+    # publication. Rotate a 6,000-candidate window through the complete source-
+    # balanced list so every source gets coverage over successive runs.
+    prior_status = {}
+    if STATUS_PATH.exists():
+        try:
+            prior_status = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            prior_status = {}
+    fresh_candidate_total = len(fresh_candidates)
+    preflight_cursor = 0
+    preflight_cap = max(1, int(settings.get("max_preflight_candidates", 6000)))
+    if fresh_candidates:
+        preflight_cursor = int(prior_status.get("fresh_preflight_cursor", 0)) % len(fresh_candidates)
+        rotated = fresh_candidates[preflight_cursor:] + fresh_candidates[:preflight_cursor]
+        fresh_candidates = rotated[:preflight_cap]
+
+    # Screen this run's bounded candidate window before spending the strict
+    # HTTPS timeout budget. UDP protocols defer to sing-box validation.
     preflight_tested = 0
     preflight_tcp_reachable = 0
 
@@ -988,15 +1005,7 @@ def main():
     previous_candidates = preflight_batch(previous_candidates)
     fresh_candidates = preflight_batch(fresh_candidates)
 
-    # Rotate through the complete preflighted candidate pool across runs.
-    # This prevents high-priority feeds from monopolizing the timeout budget
-    # and guarantees lower-priority source buckets get a full-probe turn.
-    prior_status = {}
-    if STATUS_PATH.exists():
-        try:
-            prior_status = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            prior_status = {}
+    # Rotate deep sing-box validation within this run's bounded preflight window.
     fresh_cursor = 0
     if fresh_candidates:
         fresh_cursor = int(prior_status.get("fresh_candidate_cursor", 0)) % len(fresh_candidates)
@@ -1087,7 +1096,10 @@ def main():
             "last_attempt_candidates_tested": previous_tested + fresh_tested,
             "last_attempt_unique_candidates": len(candidates),
             "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
-            "fresh_candidate_total": len(fresh_candidates),
+            "fresh_candidate_total": fresh_candidate_total,
+            "fresh_preflight_cursor": (preflight_cursor + len(fresh_candidates)) % max(1, fresh_candidate_total),
+            "fresh_preflight_candidates_selected": len(fresh_candidates),
+            "max_preflight_candidates_per_run": preflight_cap,
             "last_attempt_fresh_candidates_tested": fresh_tested,
             "previous_subscription_preserved": True,
         })
@@ -1165,7 +1177,10 @@ def main():
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
         "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
-        "fresh_candidate_total": len(fresh_candidates),
+        "fresh_candidate_total": fresh_candidate_total,
+        "fresh_preflight_cursor": (preflight_cursor + len(fresh_candidates)) % max(1, fresh_candidate_total),
+        "fresh_preflight_candidates_selected": len(fresh_candidates),
+        "max_preflight_candidates_per_run": preflight_cap,
         "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,

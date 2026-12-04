@@ -15,7 +15,7 @@ Raw output URL:
 1. Fetch all enabled, unique public source feeds concurrently (up to 32 source workers) with bounded response sizes and a 15-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
-4. Preflight every collected candidate with a short 450 ms TCP reachability screen using up to 96 workers; keep UDP protocols for sing-box testing and remove unreachable endpoints before the HTTPS timeout budget is used.
+4. Preflight a rotating window of up to 6,000 source-balanced candidates per run with a short 450 ms TCP reachability screen using up to 96 workers; the cursor advances across runs so large feeds are fully covered over time. UDP protocols are kept for sing-box testing and unreachable TCP endpoints are removed before the HTTPS timeout budget is used.
 5. Run five independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations; require at least four successful rounds, and immediately reject a candidate after any HTTPS timeout.
 6. Require at least four successful rounds out of five with zero HTTPS timeouts, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
