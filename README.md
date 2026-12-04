@@ -1,6 +1,6 @@
 # ZERYNX CONFIG POOL
 
-Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes; no Pages, Worker, VPS, or dashboard is required.
+Automated public configuration collector and validator. Runs on GitHub Actions every 15 minutes across 100 enabled public source feeds; no Pages, Worker, VPS, or dashboard is required.
 
 ## Output
 
@@ -12,11 +12,11 @@ Raw output URL:
 
 ## Pipeline
 
-1. Fetch enabled public sources with bounded timeouts and retries.
+1. Fetch 100 enabled public sources with bounded response sizes and a 10-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
-4. Test candidates concurrently through isolated sing-box SOCKS instances (up to 24 probe workers).
-5. Run three independent HTTPS probe rounds against rotating destinations, with one fallback destination per round.
+4. Test candidates concurrently through isolated sing-box SOCKS instances (12 probe workers to reduce runner contention).
+5. Run up to three independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations, with one fallback destination for fast non-timeout failures.
 6. Require at least two successful rounds, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Balance candidate intake across sources so high-volume feeds cannot starve smaller feeds; select the fastest adaptive pool of 50–200.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
@@ -65,4 +65,4 @@ Add the matching URL as a subscription in the client. A client-specific list avo
 
 ## Timeout protection
 
-Each workflow run has a hard budget of 20 actual timeout events across TCP preflight and HTTPS proxy probes. At most 20 timeout-prone attempts can be in flight or consumed; once the budget is used, new probe attempts stop. If enough validated nodes remain, the run publishes the partial healthy pool; otherwise the previous published files are preserved. Connection-refused and protocol errors are reported separately and are not mislabeled as timeouts.
+Each workflow run has a hard budget of 20 actual ping/probe timeout events across TCP preflight and HTTPS proxy probes. A candidate is stopped after its first timed-out probe unless it has already passed the required two successful rounds; this prevents repeated waits against the same dead or filtered node. Once the budget is consumed, new timeout-prone probes stop. The engine prioritizes feeds marked with a lower `priority` value, then round-robins across source buckets. If at least 50 validated nodes remain, the run publishes the healthy pool; otherwise the previous known-good files are preserved. Connection-refused, invalid-config and startup errors are tracked separately and are not mislabeled as timeouts. Source-download failures are separately reported under `sources_errors` and are not part of the 20 ping-timeout budget.
