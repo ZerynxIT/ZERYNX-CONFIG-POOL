@@ -180,11 +180,9 @@ proxy-groups:
                  "https://three.invalid/generate_204"],
                 rounds=3, required_successes=2,
             )
-            self.assertEqual(summary["latency_ms"], 90)
-            self.assertEqual(summary["successful_rounds"], 2)
-            self.assertEqual(outcome, "ok_2of3")
-            self.assertEqual(curl_probe.call_count, 3)
-            self.assertEqual(summary["timeout_attempts"], 1)
+            self.assertIsNone(summary)
+            self.assertEqual(outcome, "timeout")
+            self.assertEqual(curl_probe.call_count, 1)
 
     def test_tcp_preflight_rejects_dead_endpoint_before_sing_box(self):
         from engine.main import probe_detailed
@@ -222,7 +220,7 @@ proxy-groups:
             )
             self.assertIsNone(summary)
             self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 2)
+            self.assertEqual(curl_probe.call_count, 1)
 
 
 
@@ -299,6 +297,38 @@ proxy-groups:
             )
             self.assertIsNone(summary)
             self.assertEqual(outcome, "timeout")
+
+
+    def test_candidate_with_two_successes_then_one_timeout_is_accepted(self):
+        from engine.main import probe_detailed
+        with (
+            patch("engine.main.build_outbound", return_value={"type": "hysteria2", "tag": "proxy"}),
+            patch("engine.main.subprocess.Popen") as popen,
+            patch("engine.main.socket.create_connection"),
+            patch("engine.main._curl_probe", side_effect=[
+                (100, "ok"), (80, "ok"), (None, "timeout")
+            ]) as curl_probe,
+        ):
+            popen.return_value.poll.return_value = None
+            summary, outcome = probe_detailed(
+                "hysteria2://pass@example.com:443", 1.8,
+                ["https://one.invalid/generate_204", "https://two.invalid/generate_204",
+                 "https://three.invalid/generate_204"],
+                rounds=3, required_successes=2,
+            )
+            self.assertEqual(summary["latency_ms"], 90)
+            self.assertEqual(summary["successful_rounds"], 2)
+            self.assertEqual(summary["timeout_attempts"], 1)
+            self.assertEqual(outcome, "ok_2of3")
+            self.assertEqual(curl_probe.call_count, 3)
+
+    def test_source_catalog_has_exactly_100_enabled_unique_urls(self):
+        from pathlib import Path
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "sources" / "sources.json").read_text())
+        enabled = [source for source in catalog["sources"] if source.get("enabled")]
+        self.assertEqual(len(enabled), 100)
+        self.assertEqual(len({source["url"] for source in enabled}), 100)
+
 
 
 if __name__ == "__main__":
