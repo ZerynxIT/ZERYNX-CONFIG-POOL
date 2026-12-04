@@ -1,153 +1,108 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-04T15:38:31Z",
-  "sources_enabled": 115,
-  "sources_failed": 10,
-  "sources_errors": [
-    {
-      "source": "Delta-Kronecker batch 013",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_013.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 014",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_014.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 015",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_015.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 001",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_001.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 003",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_003.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 008",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_008.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 011",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_011.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 007",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_007.txt"
-    },
-    {
-      "source": "sevcator 5ubscrpt10 mini",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt"
-    },
-    {
-      "source": "Delta-Kronecker batch 010",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/Delta-Kronecker/V2ray-Config/refs/heads/main/config/tcp-pass/batch_010.txt"
-    }
-  ],
-  "fetched_entries": 239430,
-  "unique_candidates": 840,
-  "stable_under_2000ms": 24,
+  "updated_at_utc": "2026-12-04T15:40:19Z",
+  "sources_enabled": 110,
+  "sources_failed": 0,
+  "sources_errors": [],
+  "fetched_entries": 240929,
+  "unique_candidates": 824,
+  "stable_under_2000ms": 13,
   "probe_outcomes": {
     "invalid_config": 10,
-    "unstable": 106,
-    "startup_failed": 26,
-    "timeout": 17,
-    "ok_3of3": 22,
+    "unstable": 75,
+    "startup_failed": 30,
+    "timeout": 14,
+    "preflight_no_response": 69,
+    "ok_3of3": 11,
     "ok_2of3": 2,
-    "preflight_no_response": 81,
-    "timeout_budget_exhausted": 565,
-    "preflight_no_connect": 11
+    "timeout_budget_exhausted": 600,
+    "preflight_no_connect": 13
   },
   "source_probe_outcomes": {
     "morpheusadam v2ray-config best bundle": {
       "invalid_config": 1,
+      "unstable": 39,
       "startup_failed": 2,
-      "unstable": 50,
-      "timeout_budget_exhausted": 47
+      "timeout_budget_exhausted": 58
     },
     "Nexus Nodes lightweight subscription": {
-      "unstable": 44,
+      "unstable": 35,
       "timeout": 2,
-      "timeout_budget_exhausted": 42,
-      "startup_failed": 7,
-      "ok_3of3": 1
+      "timeout_budget_exhausted": 51,
+      "startup_failed": 7
     },
     "BIN-Network verified catalog all.txt": {
-      "timeout": 8,
-      "unstable": 2,
-      "ok_3of3": 13,
+      "timeout": 10,
+      "unstable": 1,
+      "preflight_no_response": 8,
+      "ok_3of3": 7,
       "ok_2of3": 1,
-      "preflight_no_response": 9,
-      "timeout_budget_exhausted": 11
+      "timeout_budget_exhausted": 3
     },
     "Qode curated tested nodes": {
       "invalid_config": 8,
-      "timeout_budget_exhausted": 87,
-      "startup_failed": 1,
-      "unstable": 4
+      "timeout_budget_exhausted": 91,
+      "startup_failed": 1
     },
     "Au1rxx verified subscriptions chunk 1": {
-      "timeout_budget_exhausted": 94,
+      "timeout_budget_exhausted": 96,
+      "preflight_no_connect": 1,
       "timeout": 2,
-      "ok_3of3": 3,
-      "ok_2of3": 1
+      "preflight_no_response": 1
     },
     "Nexus Nodes all configurations": {
-      "timeout_budget_exhausted": 86,
-      "unstable": 6,
+      "timeout_budget_exhausted": 92,
       "startup_failed": 8
     },
     "Au1rxx verified subscriptions chunk 2": {
-      "timeout_budget_exhausted": 82,
-      "preflight_no_response": 9,
-      "timeout": 2,
-      "ok_3of3": 3,
-      "startup_failed": 4
+      "timeout_budget_exhausted": 88,
+      "preflight_no_response": 5,
+      "startup_failed": 5,
+      "ok_2of3": 1,
+      "preflight_no_connect": 1
     },
     "mrdevmohamed V2ray Config Base64 Sub1": {
       "invalid_config": 1
     },
     "SoliSpirit V2Ray configs Iran": {
       "startup_failed": 4,
-      "timeout_budget_exhausted": 17,
+      "timeout_budget_exhausted": 18,
       "preflight_no_connect": 11,
-      "preflight_no_response": 48
+      "preflight_no_response": 54
     },
     "mrdevmohamed V2ray Config aggregate": {
-      "timeout_budget_exhausted": 73,
-      "preflight_no_response": 6
+      "startup_failed": 3,
+      "timeout_budget_exhausted": 83,
+      "preflight_no_response": 1
     },
     "previous-known-good": {
-      "preflight_no_response": 9,
-      "timeout_budget_exhausted": 26,
-      "ok_3of3": 2,
-      "timeout": 3
+      "timeout_budget_exhausted": 20,
+      "ok_3of3": 4
     }
   },
-  "probe_timeout_attempts": 19,
+  "probe_timeout_attempts": 16,
   "probe_timeout_budget": 20,
   "probe_timeout_guarantee": "hard cap of 20 actual HTTPS-through-proxy probe timeouts per run; TCP preflight no-response is counted separately",
-  "preflight_no_response": 81,
-  "previous_known_good_candidates": 40,
-  "previous_known_good_tested": 40,
+  "preflight_no_response": 69,
+  "previous_known_good_candidates": 24,
+  "previous_known_good_tested": 24,
   "fresh_candidates_tested": 800,
   "source_priority_ordering": "fresh feeds are tested by ascending priority tier with a per-source cap; previous known-good pool is tested last with remaining timeout budget",
   "probe_timeout_budget_exhausted": false,
-  "published": 24,
+  "published": 13,
   "special_names": 0,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 24,
-    "V2BOX": 24,
-    "V2RAYNG": 24
+    "NPV-TUNNEL": 13,
+    "V2BOX": 13,
+    "V2RAYNG": 13
   },
   "latency_method": "sing-box SOCKS proxy; three independent HTTPS probe rounds; up to two destinations per round; median of successful rounds",
   "probe_workers": 8,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 102,
-  "latency_max_ms": 1207,
-  "selected_median_latency_ms": 563,
-  "selected_successful_rounds": 70,
-  "selected_jitter_median_ms": 270
+  "latency_min_ms": 254,
+  "latency_max_ms": 1252,
+  "selected_median_latency_ms": 648,
+  "selected_successful_rounds": 37,
+  "selected_jitter_median_ms": 280
 }
