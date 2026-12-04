@@ -260,7 +260,7 @@ proxy-groups:
             )
             self.assertIsNone(summary)
             self.assertEqual(outcome, "timeout")
-            self.assertEqual(curl_probe.call_count, 1)
+            self.assertEqual(curl_probe.call_count, 2)
 
 
 
