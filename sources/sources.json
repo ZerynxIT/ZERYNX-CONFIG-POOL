@@ -753,7 +753,7 @@
     "timeout_seconds": 10,
     "max_response_bytes": 12000000,
     "retries": 0,
-    "max_candidates": 5000,
+    "max_candidates": 0,
     "min_pool": 50,
     "max_pool": 200,
     "max_latency_ms": 2000,
