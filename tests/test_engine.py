@@ -19,6 +19,12 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(settings.get("max_timeout_attempts"), 20)
 
 
+    def test_candidate_intake_has_no_per_source_truncation(self):
+        from engine.main import load_settings
+        _, settings = load_settings()
+        self.assertGreaterEqual(settings.get("max_candidates", 0), 1000)
+        self.assertNotIn("per_source_candidate_cap", settings)
+
     def test_extract_clash_yaml_proxy_types(self):
         from engine.main import extract_configurations
         payload = """
