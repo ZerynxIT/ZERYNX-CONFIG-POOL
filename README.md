@@ -35,7 +35,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 ## Run
 
-The workflow is scheduled every 15 minutes and checks freshness before starting; GitHub Actions schedules are best-effort, so exact wall-clock starts cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent overlapping publishers; a queued check re-reads the latest published timestamp before doing work. Manual **Actions → ZERYNX Pool Update → Run workflow** always forces a refresh. GitHub Actions schedules are best-effort, so exact wall-clock starts cannot be guaranteed. A 14-minute job limit and a single concurrency group prevent overlapping publishers; a queued check re-reads the latest published timestamp before doing work. Manual **Actions → ZERYNX Pool Update → Run workflow** always forces a refresh.
+The workflow requests refreshes every 15 minutes at minutes 7, 22, 37, and 52 UTC to avoid the top-of-hour GitHub Actions congestion window. Each run has a 14-minute timeout and a single concurrency group to prevent overlapping publishers. GitHub Actions cron remains best-effort: GitHub may delay or drop scheduled events under load, so exact wall-clock execution cannot be guaranteed. Manual **Actions → ZERYNX Pool Update → Run workflow** forces a refresh.
 
 The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed. Freshly collected source candidates receive first priority for the HTTPS probe budget; previous published nodes are only rechecked if the fresh pool is still below the minimum. Fatal Python exceptions are recorded in `output/status.json`, while the previous validated subscription remains untouched.
 
