@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-05T16:09:35Z",
-  "last_attempt_utc": "2026-12-05T16:09:35Z",
+  "updated_at_utc": "2026-12-05T16:19:35Z",
+  "last_attempt_utc": "2026-12-05T16:19:35Z",
   "last_attempt_status": "ok",
   "sources_enabled": 127,
   "sources_failed": 5,
@@ -100,12 +100,12 @@
     },
     {
       "source": "0xRadikal verified configs",
-      "fetched_configs": 1023,
+      "fetched_configs": 1019,
       "fetch_error": null
     },
     {
       "source": "0xRadikal fast configs",
-      "fetched_configs": 772,
+      "fetched_configs": 758,
       "fetch_error": null
     },
     {
@@ -430,7 +430,7 @@
     },
     {
       "source": "MohammadBahemmat V2ray-Collector all servers",
-      "fetched_configs": 910,
+      "fetched_configs": 644,
       "fetch_error": null
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "source": "BIN-Network verified catalog all.txt",
-      "fetched_configs": 29,
+      "fetched_configs": 30,
       "fetch_error": null
     },
     {
@@ -650,12 +650,12 @@
     },
     {
       "source": "BIN-Network verified VLESS catalog",
-      "fetched_configs": 16,
+      "fetched_configs": 15,
       "fetch_error": null
     },
     {
       "source": "BIN-Network verified Hysteria2 catalog",
-      "fetched_configs": 9,
+      "fetched_configs": 11,
       "fetch_error": null
     },
     {
@@ -664,116 +664,190 @@
       "fetch_error": null
     }
   ],
-  "fetched_entries": 382988,
-  "unique_candidates": 139282,
-  "stable_under_2000ms": 313,
+  "fetched_entries": 382706,
+  "unique_candidates": 139179,
+  "stable_under_2000ms": 62,
   "probe_outcomes": {
-    "tcp_reachable": 3772,
-    "preflight_no_connect": 1193,
-    "preflight_no_response": 971,
-    "preflight_over_limit": 10,
-    "invalid_config": 70,
-    "udp_deferred": 34,
-    "ok_5of5": 239,
-    "ok_4of5": 45,
-    "ok_3of5": 29,
-    "startup_failed": 41,
-    "unstable": 1511,
-    "timeout": 354
+    "tcp_reachable": 5544,
+    "invalid_config": 5,
+    "udp_deferred": 54,
+    "preflight_no_connect": 97,
+    "preflight_no_response": 340,
+    "preflight_over_limit": 4,
+    "ok_5of5": 53,
+    "timeout": 78,
+    "unstable": 2660,
+    "startup_failed": 240,
+    "ok_4of5": 6,
+    "ok_3of5": 3
   },
   "source_probe_outcomes": {
     "previous-known-good": {
       "tcp_reachable": 40,
-      "ok_5of5": 36,
-      "ok_4of5": 2,
-      "ok_3of5": 2
+      "ok_5of5": 39,
+      "timeout": 1
     },
     "ALIILAPRO v2rayNG Config subscription": {
-      "tcp_reachable": 971,
-      "preflight_no_connect": 1174,
-      "preflight_no_response": 899,
-      "invalid_config": 1,
-      "unstable": 434,
-      "timeout": 155,
-      "ok_5of5": 121,
-      "ok_4of5": 24,
-      "ok_3of5": 10,
-      "startup_failed": 5
-    },
-    "looomix Node-Configs all protocols": {
-      "tcp_reachable": 743,
-      "preflight_no_connect": 17,
-      "preflight_no_response": 61,
-      "invalid_config": 67,
-      "unstable": 210,
-      "ok_5of5": 79,
-      "timeout": 197,
-      "startup_failed": 22,
-      "ok_3of5": 17,
-      "ok_4of5": 19
+      "tcp_reachable": 94,
+      "preflight_no_connect": 8,
+      "preflight_no_response": 30,
+      "unstable": 19,
+      "timeout": 6,
+      "startup_failed": 5,
+      "ok_5of5": 3,
+      "ok_4of5": 1
     },
     "Leon406 SubCrawler subscription catalog": {
       "invalid_config": 2,
       "tcp_reachable": 1,
-      "preflight_no_response": 3
+      "preflight_no_response": 3,
+      "unstable": 1
     },
     "Nexus Nodes lightweight subscription": {
-      "tcp_reachable": 34
+      "tcp_reachable": 34,
+      "startup_failed": 4,
+      "unstable": 29,
+      "ok_5of5": 1
     },
     "arshiacomplus v2rayExtractor mix": {
-      "udp_deferred": 34
+      "udp_deferred": 34,
+      "timeout": 23,
+      "unstable": 9,
+      "ok_5of5": 2
     },
     "10Dream sub-mod Trojan collector": {
       "preflight_no_connect": 2,
-      "tcp_reachable": 329,
-      "preflight_no_response": 3,
-      "startup_failed": 11,
-      "unstable": 121,
-      "ok_5of5": 3,
+      "tcp_reachable": 328,
+      "preflight_no_response": 2,
+      "unstable": 27,
+      "startup_failed": 6,
       "timeout": 1
     },
     "TheCrowCreature trojan feed": {
-      "tcp_reachable": 1654,
+      "tcp_reachable": 2970,
       "preflight_no_response": 5,
-      "unstable": 746,
+      "unstable": 2361,
+      "startup_failed": 184,
+      "timeout": 19,
+      "ok_5of5": 1
+    },
+    "coldwater-10 V2ray-Config Sub10": {
+      "preflight_no_connect": 19,
+      "tcp_reachable": 303,
+      "preflight_no_response": 72,
+      "unstable": 32,
+      "timeout": 2
+    },
+    "Barabama FreeNodes merged": {
+      "udp_deferred": 19,
+      "tcp_reachable": 370,
+      "preflight_no_response": 4,
+      "unstable": 30,
       "startup_failed": 3,
       "timeout": 1
+    },
+    "Qode curated tested nodes": {
+      "invalid_config": 3,
+      "tcp_reachable": 59,
+      "unstable": 24,
+      "timeout": 8,
+      "startup_failed": 1,
+      "ok_5of5": 1
+    },
+    "coldwater-10 V2ray-Config Sub7": {
+      "tcp_reachable": 302,
+      "preflight_no_connect": 25,
+      "preflight_no_response": 67,
+      "unstable": 30,
+      "timeout": 4
+    },
+    "coldwater-10 V2ray-Config Sub6": {
+      "tcp_reachable": 308,
+      "preflight_no_connect": 27,
+      "preflight_no_response": 59,
+      "timeout": 3,
+      "unstable": 31
+    },
+    "morpheusadam v2ray-config best bundle": {
+      "tcp_reachable": 282,
+      "preflight_no_connect": 2,
+      "preflight_no_response": 4,
+      "unstable": 33,
+      "startup_failed": 1
+    },
+    "Nexus Nodes all configurations": {
+      "tcp_reachable": 388,
+      "preflight_no_response": 5,
+      "startup_failed": 3,
+      "unstable": 27,
+      "ok_5of5": 2,
+      "ok_3of5": 1,
+      "ok_4of5": 1
+    },
+    "mrdevmohamed V2ray Config aggregate": {
+      "tcp_reachable": 16,
+      "udp_deferred": 1,
+      "timeout": 5,
+      "ok_4of5": 3,
+      "ok_5of5": 4,
+      "ok_3of5": 1,
+      "startup_failed": 2,
+      "unstable": 1
+    },
+    "SoliSpirit V2Ray configs Iran": {
+      "tcp_reachable": 10,
+      "preflight_no_response": 9,
+      "startup_failed": 4,
+      "timeout": 3,
+      "unstable": 3
+    },
+    "SoliSpirit V2Ray configs Germany": {
+      "tcp_reachable": 39,
+      "preflight_no_connect": 14,
+      "preflight_no_response": 80,
+      "startup_failed": 27,
+      "ok_3of5": 1,
+      "ok_4of5": 1,
+      "unstable": 3,
+      "timeout": 2
     }
   },
-  "probe_timeout_attempts": 1006,
+  "probe_timeout_attempts": 239,
   "probe_timeout_budget": 1200,
   "probe_timeout_previous_budget": 200,
   "probe_timeout_fresh_budget": 1000,
-  "probe_timeout_previous_attempts": 6,
-  "probe_timeout_fresh_attempts": 1000,
+  "probe_timeout_previous_attempts": 3,
+  "probe_timeout_fresh_attempts": 236,
   "probe_timeout_guarantee": "hard cap of 1200 actual HTTPS-through-proxy probe timeouts per run; 200 reserved for rechecking the previous known-good sample and 1000 reserved for fresh candidates; TCP preflight no-response is counted separately",
-  "preflight_no_response": 971,
+  "preflight_no_response": 340,
   "preflight_tcp_tested": 6040,
-  "preflight_tcp_reachable": 3772,
+  "preflight_tcp_reachable": 5544,
   "previous_known_good_candidates": 40,
   "previous_known_good_tested": 40,
-  "fresh_candidates_tested": 2179,
-  "fresh_candidate_cursor": 3023,
-  "fresh_candidate_total": 139242,
-  "fresh_preflight_cursor": 43738,
-  "fresh_preflight_candidates_selected": 3756,
+  "fresh_candidates_tested": 3000,
+  "fresh_candidate_cursor": 469,
+  "fresh_candidate_total": 139139,
+  "fresh_preflight_cursor": 49738,
+  "fresh_preflight_candidates_selected": 6000,
+  "fresh_preflight_eligible": 5554,
   "max_preflight_candidates_per_run": 6000,
+  "max_deep_candidates_per_run": 3000,
   "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
-  "probe_timeout_budget_exhausted": true,
-  "published": 200,
-  "special_names": 55,
+  "probe_timeout_budget_exhausted": false,
+  "published": 62,
+  "special_names": 15,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 200,
-    "V2BOX": 200,
-    "V2RAYNG": 200
+    "NPV-TUNNEL": 62,
+    "V2BOX": 62,
+    "V2RAYNG": 62
   },
   "latency_method": "TCP reachability screening followed by sing-box HTTPS requests through the proxy; five independent rounds across rotating HTTPS targets; at least three successful rounds required; median successful request latency; this is proxy request latency, not ICMP ping",
   "probe_workers": 24,
   "probe_rounds": 5,
   "required_successful_rounds": 3,
-  "latency_min_ms": 86,
-  "latency_max_ms": 630,
-  "selected_median_latency_ms": 341,
-  "selected_successful_rounds": 967,
-  "selected_jitter_median_ms": 124
+  "latency_min_ms": 52,
+  "latency_max_ms": 1044,
+  "selected_median_latency_ms": 395,
+  "selected_successful_rounds": 298,
+  "selected_jitter_median_ms": 79
 }
