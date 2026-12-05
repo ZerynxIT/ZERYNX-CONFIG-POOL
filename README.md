@@ -4,7 +4,8 @@ Automated public configuration collector and validator. Runs on GitHub Actions e
 
 ## Output
 
-- `output/ZERYNX-CONFIG.txt` — public subscription-style output
+- `output/ZERYNX-CONFIG.txt` — general subscription output
+- `output/ZERYNX-CONFIG-NPV-TUNNEL.txt`, `output/ZERYNX-CONFIG-V2BOX.txt`, and `output/ZERYNX-CONFIG-V2RAYNG.txt` — app-specific subscriptions, regenerated and published together with the main pool
 - `output/status.json` — run health and counts (never includes credentials)
 
 Raw output URL:
@@ -17,7 +18,7 @@ Raw output URL:
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
 4. Preflight a rotating window of up to 6,000 source-balanced candidates per run with a short 450 ms TCP reachability screen using up to 96 workers; the cursor advances across runs so large feeds are fully covered over time. UDP protocols are kept for sing-box testing and unreachable TCP endpoints are removed before the HTTPS timeout budget is used.
 5. Run five independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations; require at least three successful rounds; a timeout fails only that round, and the remaining rounds still run.
-6. Require at least four successful rounds out of five with zero HTTPS timeouts, rank by median latency, then reliability and jitter, and keep only results strictly below 2000 ms.
+6. Require at least three successful rounds out of five, rank by median successful latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
 8. Apply ZERYNX naming, validate output integrity, and atomically publish while preserving the previous known-good pool on failure.
 
@@ -54,7 +55,7 @@ See `sources/sources.json`. Enable only public sources whose terms permit redist
 
 ## Import links for mobile clients
 
-Use the raw subscription URL that matches your app; each file contains only validated share links for protocols supported by that app's importer.
+Use the raw subscription URL that matches your app. Every app-specific file is generated from the same validated selected pool and must be published in the same workflow run as the general output.
 
 - NPV Tunnel: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-NPV-TUNNEL.txt
 - V2Box: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-V2BOX.txt
