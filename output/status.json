@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-05T15:57:03Z",
-  "last_attempt_utc": "2026-12-05T15:57:03Z",
+  "updated_at_utc": "2026-12-05T16:09:35Z",
+  "last_attempt_utc": "2026-12-05T16:09:35Z",
   "last_attempt_status": "ok",
   "sources_enabled": 127,
   "sources_failed": 5,
@@ -665,111 +665,115 @@
     }
   ],
   "fetched_entries": 382988,
-  "unique_candidates": 139324,
-  "stable_under_2000ms": 134,
+  "unique_candidates": 139282,
+  "stable_under_2000ms": 313,
   "probe_outcomes": {
-    "tcp_reachable": 3308,
-    "udp_deferred": 265,
-    "preflight_no_connect": 875,
-    "preflight_no_response": 1518,
-    "preflight_over_limit": 17,
-    "invalid_config": 74,
-    "ok_5of5": 114,
-    "ok_4of5": 10,
-    "ok_3of5": 10,
-    "timeout": 96,
-    "unstable": 325,
-    "startup_failed": 34
+    "tcp_reachable": 3772,
+    "preflight_no_connect": 1193,
+    "preflight_no_response": 971,
+    "preflight_over_limit": 10,
+    "invalid_config": 70,
+    "udp_deferred": 34,
+    "ok_5of5": 239,
+    "ok_4of5": 45,
+    "ok_3of5": 29,
+    "startup_failed": 41,
+    "unstable": 1511,
+    "timeout": 354
   },
   "source_probe_outcomes": {
     "previous-known-good": {
       "tcp_reachable": 40,
-      "ok_5of5": 35,
+      "ok_5of5": 36,
       "ok_4of5": 2,
-      "ok_3of5": 2,
-      "timeout": 1
-    },
-    "Au1rxx verified subscriptions chunk 1": {
-      "tcp_reachable": 19
-    },
-    "morpheusadam Iran bundle": {
-      "udp_deferred": 130,
-      "tcp_reachable": 516,
-      "preflight_no_connect": 116,
-      "preflight_no_response": 257,
-      "unstable": 118,
-      "ok_5of5": 5,
-      "startup_failed": 27,
-      "timeout": 28,
-      "ok_4of5": 1
-    },
-    "Surfboard TGParse mixed": {
-      "udp_deferred": 13,
-      "tcp_reachable": 19,
-      "preflight_no_response": 3
+      "ok_3of5": 2
     },
     "ALIILAPRO v2rayNG Config subscription": {
-      "preflight_no_connect": 714,
-      "tcp_reachable": 1003,
-      "preflight_no_response": 1084,
-      "unstable": 124,
-      "ok_3of5": 5,
-      "timeout": 46,
-      "ok_5of5": 3
+      "tcp_reachable": 971,
+      "preflight_no_connect": 1174,
+      "preflight_no_response": 899,
+      "invalid_config": 1,
+      "unstable": 434,
+      "timeout": 155,
+      "ok_5of5": 121,
+      "ok_4of5": 24,
+      "ok_3of5": 10,
+      "startup_failed": 5
     },
     "looomix Node-Configs all protocols": {
-      "udp_deferred": 122,
-      "tcp_reachable": 1659,
-      "invalid_config": 70,
-      "preflight_no_connect": 40,
-      "preflight_no_response": 169,
-      "unstable": 71,
-      "timeout": 19,
-      "ok_5of5": 70,
-      "startup_failed": 7,
-      "ok_4of5": 7,
-      "ok_3of5": 3
+      "tcp_reachable": 743,
+      "preflight_no_connect": 17,
+      "preflight_no_response": 61,
+      "invalid_config": 67,
+      "unstable": 210,
+      "ok_5of5": 79,
+      "timeout": 197,
+      "startup_failed": 22,
+      "ok_3of5": 17,
+      "ok_4of5": 19
     },
-    "mohammadaz2 v2rayConfigsForYou": {
-      "preflight_no_connect": 5,
-      "tcp_reachable": 52,
-      "invalid_config": 4,
+    "Leon406 SubCrawler subscription catalog": {
+      "invalid_config": 2,
+      "tcp_reachable": 1,
+      "preflight_no_response": 3
+    },
+    "Nexus Nodes lightweight subscription": {
+      "tcp_reachable": 34
+    },
+    "arshiacomplus v2rayExtractor mix": {
+      "udp_deferred": 34
+    },
+    "10Dream sub-mod Trojan collector": {
+      "preflight_no_connect": 2,
+      "tcp_reachable": 329,
+      "preflight_no_response": 3,
+      "startup_failed": 11,
+      "unstable": 121,
+      "ok_5of5": 3,
+      "timeout": 1
+    },
+    "TheCrowCreature trojan feed": {
+      "tcp_reachable": 1654,
       "preflight_no_response": 5,
-      "unstable": 12,
-      "timeout": 2,
-      "ok_5of5": 1
+      "unstable": 746,
+      "startup_failed": 3,
+      "timeout": 1
     }
   },
-  "probe_timeout_attempts": 300,
-  "probe_timeout_budget": 300,
-  "probe_timeout_guarantee": "hard cap of 300 actual HTTPS-through-proxy probe timeouts per run; a timeout fails only that round, and a candidate may still pass with at least three successful rounds out of five; TCP preflight no-response is counted separately",
-  "preflight_no_response": 1518,
+  "probe_timeout_attempts": 1006,
+  "probe_timeout_budget": 1200,
+  "probe_timeout_previous_budget": 200,
+  "probe_timeout_fresh_budget": 1000,
+  "probe_timeout_previous_attempts": 6,
+  "probe_timeout_fresh_attempts": 1000,
+  "probe_timeout_guarantee": "hard cap of 1200 actual HTTPS-through-proxy probe timeouts per run; 200 reserved for rechecking the previous known-good sample and 1000 reserved for fresh candidates; TCP preflight no-response is counted separately",
+  "preflight_no_response": 971,
   "preflight_tcp_tested": 6040,
-  "preflight_tcp_reachable": 3308,
+  "preflight_tcp_reachable": 3772,
   "previous_known_good_candidates": 40,
   "previous_known_good_tested": 40,
-  "fresh_candidates_tested": 549,
-  "fresh_candidate_cursor": 748,
-  "fresh_candidate_total": 139284,
-  "fresh_preflight_cursor": 40149,
-  "fresh_preflight_candidates_selected": 3516,
+  "fresh_candidates_tested": 2179,
+  "fresh_candidate_cursor": 3023,
+  "fresh_candidate_total": 139242,
+  "fresh_preflight_cursor": 43738,
+  "fresh_preflight_candidates_selected": 3756,
   "max_preflight_candidates_per_run": 6000,
   "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
   "probe_timeout_budget_exhausted": true,
-  "published": 134,
+  "published": 200,
   "special_names": 55,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 134,
-    "V2BOX": 134,
-    "V2RAYNG": 134
+    "NPV-TUNNEL": 200,
+    "V2BOX": 200,
+    "V2RAYNG": 200
   },
-  "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; at least three of five HTTPS rounds must succeed; timeouts count as failed rounds; median of successful rounds",
+  "latency_method": "TCP reachability screening followed by sing-box HTTPS requests through the proxy; five independent rounds across rotating HTTPS targets; at least three successful rounds required; median successful request latency; this is proxy request latency, not ICMP ping",
   "probe_workers": 24,
   "probe_rounds": 5,
   "required_successful_rounds": 3,
-  "latency_min_ms": 46,
-  "latency_max_ms": 1526,
-  "selected_median_latency_ms": 236,
-  "selected_successful_rounds": 640,
-  "selected_jitter_median_ms": 120
+  "latency_min_ms": 86,
+  "latency_max_ms": 630,
+  "selected_median_latency_ms": 341,
+  "selected_successful_rounds": 967,
+  "selected_jitter_median_ms": 124
 }
