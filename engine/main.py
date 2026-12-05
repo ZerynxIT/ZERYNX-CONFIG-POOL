@@ -1046,14 +1046,23 @@ def main():
                         probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
         return tested
 
-    # Revalidate a rotating sample of the last known-good pool first.
-    # This prevents fresh feeds from replacing working nodes before they are
-    # checked again. The same hard timeout budget is shared with fresh candidates.
-    timeout_budget = TimeoutBudget(timeout_limit)
-    previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
-    fresh_tested = run_candidate_batch(fresh_candidates, timeout_budget)
-    timeout_attempts_total = timeout_budget.timeouts
-    timeout_budget_exhausted = timeout_budget.exhausted
+    # Keep separate timeout budgets for the previous known-good sample and
+    # fresh candidates. A broken/stale previous pool must never consume the
+    # entire budget and starve new candidates.
+    previous_timeout_limit = min(
+        max(0, int(settings.get("previous_pool_timeout_attempts", 200))),
+        max(0, timeout_limit),
+    )
+    fresh_timeout_limit = max(0, timeout_limit - previous_timeout_limit)
+    previous_timeout_budget = TimeoutBudget(previous_timeout_limit)
+    fresh_timeout_budget = TimeoutBudget(fresh_timeout_limit)
+
+    previous_tested = run_candidate_batch(previous_candidates, previous_timeout_budget)
+    fresh_tested = run_candidate_batch(fresh_candidates, fresh_timeout_budget)
+    timeout_attempts_total = previous_timeout_budget.timeouts + fresh_timeout_budget.timeouts
+    timeout_budget_exhausted = (
+        previous_timeout_budget.exhausted or fresh_timeout_budget.exhausted
+    )
 
     if len(measurements) < int(settings.get("min_pool", 50)):
         # Record the failed attempt without changing the last successful
@@ -1080,10 +1089,14 @@ def main():
             "preflight_no_response": probe_outcomes.get("preflight_no_response", 0),
             "probe_rounds": rounds,
             "required_successful_rounds": required_successes,
-            "latency_method": "TCP reachability preflight followed by sing-box HTTPS-through-proxy validation; five independent rounds; at least three successes required; failed and timed-out rounds count as failures; median successful latency",
+            "latency_method": "TCP reachability screening followed by sing-box HTTPS requests through the proxy; five independent rounds across rotating HTTPS targets; at least three successful rounds required; median successful request latency; this is proxy request latency, not ICMP ping",
             "last_attempt_stable": len(measurements),
             "last_attempt_timeout_attempts": timeout_attempts_total,
             "last_attempt_timeout_budget": timeout_limit,
+            "last_attempt_previous_timeout_budget": previous_timeout_limit,
+            "last_attempt_fresh_timeout_budget": fresh_timeout_limit,
+            "last_attempt_previous_timeout_attempts": previous_timeout_budget.timeouts,
+            "last_attempt_fresh_timeout_attempts": fresh_timeout_budget.timeouts,
             "last_attempt_candidates_tested": previous_tested + fresh_tested,
             "last_attempt_unique_candidates": len(candidates),
             "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
