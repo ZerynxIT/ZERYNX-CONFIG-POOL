@@ -758,11 +758,11 @@
     "max_pool": 200,
     "max_latency_ms": 2000,
     "probe_url": "https://www.gstatic.com/generate_204",
-    "probe_timeout_seconds": 2.5,
+    "probe_timeout_seconds": 3.5,
     "concurrency": 24,
     "fetch_concurrency": 32,
     "preflight_workers": 96,
-    "preflight_timeout_seconds": 1.2,
+    "preflight_timeout_seconds": 2.2,
     "max_preflight_candidates": 6000,
     "germany_weight": 4,
     "other_flag_weight": 1,
@@ -773,8 +773,9 @@
     ],
     "probe_rounds": 5,
     "min_successful_rounds": 3,
-    "max_timeout_attempts": 300,
-    "previous_pool_candidate_cap": 40
+    "max_timeout_attempts": 1200,
+    "previous_pool_candidate_cap": 40,
+    "previous_pool_timeout_attempts": 200
   },
   "subscription_links": [
     {
