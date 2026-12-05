@@ -53,16 +53,13 @@ The workflow requires the default `GITHUB_TOKEN` with repository Contents write 
 See `sources/sources.json`. Enable only public sources whose terms permit redistribution. This repository republishes selected public configurations, which may change or disappear without notice.
 
 
-## Import links for mobile clients
+## One subscription link
 
-Use the raw subscription URL that matches your app. Every app-specific file is generated from the same validated selected pool and must be published in the same workflow run as the general output.
+Use this single universal subscription URL in your VPN client:
 
-- NPV Tunnel: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-NPV-TUNNEL.txt
-- V2Box: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-V2BOX.txt
-- v2rayNG: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG-V2RAYNG.txt
-- Full collected share-link pool: https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG.txt
+`https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG.txt`
 
-Add the matching URL as a subscription in the client. A client-specific list avoids showing entries the selected app cannot import.
+The list contains the validated public share links. Each client imports the protocols it supports and ignores incompatible entries; there is no need to choose between separate ZERYNX links.
 
 
 ## Barry-Far source integration
