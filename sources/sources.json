@@ -762,7 +762,7 @@
     "concurrency": 24,
     "fetch_concurrency": 32,
     "preflight_workers": 96,
-    "preflight_timeout_seconds": 0.45,
+    "preflight_timeout_seconds": 1.2,
     "max_preflight_candidates": 6000,
     "germany_weight": 4,
     "other_flag_weight": 1,
