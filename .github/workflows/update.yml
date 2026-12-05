@@ -10,7 +10,7 @@ on:
       - "tests/**"
       - "requirements.txt"
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 14
     steps:
       - name: Checkout
         uses: actions/checkout@v4
