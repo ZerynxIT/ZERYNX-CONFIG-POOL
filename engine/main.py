@@ -1046,16 +1046,12 @@ def main():
                         probe_outcomes["over_limit"] = probe_outcomes.get("over_limit", 0) + 1
         return tested
 
-    # Re-check the previous known-good pool first, then spend the remaining
-    # timeout budget on fresh candidates from the complete source catalog.
-    # One shared budget guarantees no more than the configured timeout count.
+    # Revalidate a rotating sample of the last known-good pool first.
+    # This prevents fresh feeds from replacing working nodes before they are
+    # checked again. The same hard timeout budget is shared with fresh candidates.
     timeout_budget = TimeoutBudget(timeout_limit)
-    # Fresh sources get first use of the probe budget. Rechecking stale published
-    # nodes first can consume the allowance before new source candidates are tested.
+    previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
     fresh_tested = run_candidate_batch(fresh_candidates, timeout_budget)
-    previous_tested = 0
-    if len(measurements) < int(settings.get("min_pool", 50)):
-        previous_tested = run_candidate_batch(previous_candidates, timeout_budget)
     timeout_attempts_total = timeout_budget.timeouts
     timeout_budget_exhausted = timeout_budget.exhausted
 
