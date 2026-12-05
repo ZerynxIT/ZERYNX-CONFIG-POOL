@@ -99,13 +99,15 @@ jobs:
 
           # Preserve this run's validated output while refreshing the branch.
           mkdir -p /tmp/zerynx-publish
-          cp output/ZERYNX-CONFIG.txt /tmp/zerynx-publish/ZERYNX-CONFIG.txt
+          # Preserve the main pool and every app-specific subscription generated
+          # by this run; otherwise the reset below would silently keep old app files.
+          cp output/ZERYNX-CONFIG*.txt /tmp/zerynx-publish/
           cp output/status.json /tmp/zerynx-publish/status.json
 
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            cp /tmp/zerynx-publish/ZERYNX-CONFIG.txt output/ZERYNX-CONFIG.txt
+            cp /tmp/zerynx-publish/ZERYNX-CONFIG*.txt output/
             cp /tmp/zerynx-publish/status.json output/status.json
             git add output/ZERYNX-CONFIG*.txt output/status.json
 
