@@ -929,11 +929,13 @@ def main():
             prior_status = {}
     fresh_candidate_total = len(fresh_candidates)
     preflight_cursor = 0
-    preflight_cap = max(1, int(settings.get("max_preflight_candidates", 6000)))
+    preflight_cap = max(1, int(settings.get("max_preflight_candidates", 10000)))
+    preflight_window_size = 0
     if fresh_candidates:
         preflight_cursor = int(prior_status.get("fresh_preflight_cursor", 0)) % len(fresh_candidates)
         rotated = fresh_candidates[preflight_cursor:] + fresh_candidates[:preflight_cursor]
         fresh_candidates = rotated[:preflight_cap]
+        preflight_window_size = len(fresh_candidates)
 
     # Screen this run's bounded candidate window before spending the strict
     # HTTPS timeout budget. UDP protocols defer to sing-box validation.
@@ -1000,11 +1002,16 @@ def main():
     previous_candidates = preflight_batch(previous_candidates)
     fresh_candidates = preflight_batch(fresh_candidates)
 
-    # Rotate deep sing-box validation within this run's bounded preflight window.
+    # Rotate deep sing-box validation across every preflight-eligible candidate.
+    # Keep this cursor separate from the raw-source preflight cursor: advancing
+    # by the eligible count caused overlapping windows and slow source coverage.
+    fresh_eligible_total = len(fresh_candidates)
     fresh_cursor = 0
     if fresh_candidates:
-        fresh_cursor = int(prior_status.get("fresh_candidate_cursor", 0)) % len(fresh_candidates)
-        fresh_candidates = fresh_candidates[fresh_cursor:] + fresh_candidates[:fresh_cursor]
+        fresh_cursor = int(prior_status.get("fresh_candidate_cursor", 0)) % fresh_eligible_total
+        rotated_eligible = fresh_candidates[fresh_cursor:] + fresh_candidates[:fresh_cursor]
+        deep_cap = max(1, int(settings.get("max_deep_candidates_per_run", 3000)))
+        fresh_candidates = rotated_eligible[:deep_cap]
 
     def run_candidate_batch(batch, budget):
         tested = 0
@@ -1099,11 +1106,13 @@ def main():
             "last_attempt_fresh_timeout_attempts": fresh_timeout_budget.timeouts,
             "last_attempt_candidates_tested": previous_tested + fresh_tested,
             "last_attempt_unique_candidates": len(candidates),
-            "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
+            "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, fresh_eligible_total),
             "fresh_candidate_total": fresh_candidate_total,
-            "fresh_preflight_cursor": (preflight_cursor + len(fresh_candidates)) % max(1, fresh_candidate_total),
-            "fresh_preflight_candidates_selected": len(fresh_candidates),
+            "fresh_preflight_cursor": (preflight_cursor + preflight_window_size) % max(1, fresh_candidate_total),
+            "fresh_preflight_candidates_selected": preflight_window_size,
+            "fresh_preflight_eligible": fresh_eligible_total,
             "max_preflight_candidates_per_run": preflight_cap,
+            "max_deep_candidates_per_run": max(1, int(settings.get("max_deep_candidates_per_run", 3000))),
             "last_attempt_fresh_candidates_tested": fresh_tested,
             "previous_subscription_preserved": True,
         })
@@ -1126,12 +1135,13 @@ def main():
             f"Previous output has been preserved. HTTPS timeout budget used: {timeout_attempts_total}/{timeout_limit}."
         )
 
-    # Lowest median latency wins; ties prefer more successful rounds, then lower jitter.
+    # Stability wins first; within the same success tier, prefer lower median
+    # request latency and then lower jitter.
     ranked = sorted(
         measurements,
         key=lambda item: (
-            measurements[item]["latency_ms"],
             -measurements[item]["successful_rounds"],
+            measurements[item]["latency_ms"],
             measurements[item]["jitter_ms"],
             item,
         ),
@@ -1184,11 +1194,13 @@ def main():
         "previous_known_good_candidates": len(previous_candidates),
         "previous_known_good_tested": previous_tested,
         "fresh_candidates_tested": fresh_tested,
-        "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, len(fresh_candidates)),
+        "fresh_candidate_cursor": (fresh_cursor + fresh_tested) % max(1, fresh_eligible_total),
         "fresh_candidate_total": fresh_candidate_total,
-        "fresh_preflight_cursor": (preflight_cursor + len(fresh_candidates)) % max(1, fresh_candidate_total),
-        "fresh_preflight_candidates_selected": len(fresh_candidates),
+        "fresh_preflight_cursor": (preflight_cursor + preflight_window_size) % max(1, fresh_candidate_total),
+        "fresh_preflight_candidates_selected": preflight_window_size,
+        "fresh_preflight_eligible": fresh_eligible_total,
         "max_preflight_candidates_per_run": preflight_cap,
+        "max_deep_candidates_per_run": max(1, int(settings.get("max_deep_candidates_per_run", 3000))),
         "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
         "probe_timeout_budget_exhausted": timeout_budget_exhausted,
         "published": count,
