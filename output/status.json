@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-05T13:53:43Z",
-  "last_attempt_utc": "2026-12-05T13:53:43Z",
+  "updated_at_utc": "2026-12-05T15:40:28Z",
+  "last_attempt_utc": "2026-12-05T15:40:28Z",
   "last_attempt_status": "ok",
   "sources_enabled": 127,
   "sources_failed": 5,
@@ -15,16 +15,16 @@
       "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/10ium/V2ray-Config/main/All_Configs_base64_Sub.txt"
     },
     {
+      "source": "PSG lite Xray normal mix",
+      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/itsyebekhe/PSG/main/lite/subscriptions/xray/normal/mix"
+    },
+    {
       "source": "sevcator 5ubscrpt10 mini",
       "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/sevcator/5ubscrpt10/main/mini/m1n1-5ub-69.txt"
     },
     {
       "source": "MahsaNetConfigTopic Xray final",
       "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/MahsaNetConfigTopic/config/refs/heads/main/xray_final.txt"
-    },
-    {
-      "source": "PSG lite Xray normal mix",
-      "error": "HTTPError: 404 Client Error: Not Found for url: https://raw.githubusercontent.com/itsyebekhe/PSG/main/lite/subscriptions/xray/normal/mix"
     }
   ],
   "source_fetch_stats": [
@@ -100,7 +100,7 @@
     },
     {
       "source": "0xRadikal verified configs",
-      "fetched_configs": 1005,
+      "fetched_configs": 1000,
       "fetch_error": null
     },
     {
@@ -430,7 +430,7 @@
     },
     {
       "source": "MohammadBahemmat V2ray-Collector all servers",
-      "fetched_configs": 678,
+      "fetched_configs": 912,
       "fetch_error": null
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "source": "BIN-Network verified catalog all.txt",
-      "fetched_configs": 37,
+      "fetched_configs": 23,
       "fetch_error": null
     },
     {
@@ -575,7 +575,7 @@
     },
     {
       "source": "ALIILAPRO v2rayNG Config subscription",
-      "fetched_configs": 5318,
+      "fetched_configs": 5339,
       "fetch_error": null
     },
     {
@@ -600,12 +600,12 @@
     },
     {
       "source": "Au1rxx verified subscriptions chunk 1",
-      "fetched_configs": 1626,
+      "fetched_configs": 1601,
       "fetch_error": null
     },
     {
       "source": "Au1rxx verified subscriptions chunk 2",
-      "fetched_configs": 784,
+      "fetched_configs": 807,
       "fetch_error": null
     },
     {
@@ -650,12 +650,12 @@
     },
     {
       "source": "BIN-Network verified VLESS catalog",
-      "fetched_configs": 21,
+      "fetched_configs": 11,
       "fetch_error": null
     },
     {
       "source": "BIN-Network verified Hysteria2 catalog",
-      "fetched_configs": 13,
+      "fetched_configs": 7,
       "fetch_error": null
     },
     {
@@ -664,72 +664,71 @@
       "fetch_error": null
     }
   ],
-  "fetched_entries": 382679,
-  "unique_candidates": 139183,
-  "stable_under_2000ms": 52,
+  "fetched_entries": 382897,
+  "unique_candidates": 139357,
+  "stable_under_2000ms": 110,
   "probe_outcomes": {
-    "tcp_reachable": 5736,
-    "preflight_no_response": 59,
-    "invalid_config": 175,
-    "udp_deferred": 55,
-    "preflight_over_limit": 83,
-    "preflight_no_connect": 15,
-    "unstable": 1514,
-    "ok_3of5": 1,
-    "timeout": 103,
-    "startup_failed": 43,
-    "ok_5of5": 49,
-    "ok_4of5": 2
+    "tcp_reachable": 5366,
+    "invalid_config": 550,
+    "udp_deferred": 12,
+    "preflight_no_response": 93,
+    "preflight_over_limit": 13,
+    "preflight_no_connect": 19,
+    "unstable": 711,
+    "timeout": 91,
+    "ok_5of5": 97,
+    "startup_failed": 7,
+    "ok_3of5": 9,
+    "ok_4of5": 4
   },
   "source_probe_outcomes": {
     "previous-known-good": {
-      "tcp_reachable": 39,
-      "preflight_no_response": 1
+      "tcp_reachable": 40
     },
     "Qode full live-node catalog": {
-      "tcp_reachable": 5697,
-      "invalid_config": 175,
-      "udp_deferred": 55,
-      "preflight_no_response": 58,
-      "preflight_no_connect": 15,
-      "unstable": 1514,
-      "ok_3of5": 1,
-      "timeout": 103,
-      "startup_failed": 43,
-      "ok_5of5": 49,
-      "ok_4of5": 2
+      "invalid_config": 550,
+      "tcp_reachable": 5326,
+      "udp_deferred": 12,
+      "preflight_no_response": 93,
+      "preflight_no_connect": 19,
+      "unstable": 711,
+      "timeout": 91,
+      "ok_5of5": 97,
+      "startup_failed": 7,
+      "ok_3of5": 9,
+      "ok_4of5": 4
     }
   },
   "probe_timeout_attempts": 300,
   "probe_timeout_budget": 300,
   "probe_timeout_guarantee": "hard cap of 300 actual HTTPS-through-proxy probe timeouts per run; a timeout fails only that round, and a candidate may still pass with at least three successful rounds out of five; TCP preflight no-response is counted separately",
-  "preflight_no_response": 59,
+  "preflight_no_response": 93,
   "preflight_tcp_tested": 6040,
-  "preflight_tcp_reachable": 5736,
-  "previous_known_good_candidates": 39,
+  "preflight_tcp_reachable": 5366,
+  "previous_known_good_candidates": 40,
   "previous_known_good_tested": 0,
-  "fresh_candidates_tested": 1712,
-  "fresh_candidate_cursor": 2483,
-  "fresh_candidate_total": 139143,
-  "fresh_preflight_cursor": 26491,
-  "fresh_preflight_candidates_selected": 5669,
+  "fresh_candidates_tested": 919,
+  "fresh_candidate_cursor": 3402,
+  "fresh_candidate_total": 139317,
+  "fresh_preflight_cursor": 31816,
+  "fresh_preflight_candidates_selected": 5325,
   "max_preflight_candidates_per_run": 6000,
   "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
   "probe_timeout_budget_exhausted": true,
-  "published": 52,
-  "special_names": 15,
+  "published": 110,
+  "special_names": 55,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 52,
-    "V2BOX": 52,
-    "V2RAYNG": 52
+    "NPV-TUNNEL": 110,
+    "V2BOX": 110,
+    "V2RAYNG": 110
   },
   "latency_method": "TCP reachability preflight followed by sing-box SOCKS proxy with five independent HTTPS probe rounds; at least three of five HTTPS rounds must succeed; timeouts count as failed rounds; median of successful rounds",
   "probe_workers": 24,
   "probe_rounds": 5,
   "required_successful_rounds": 3,
-  "latency_min_ms": 82,
-  "latency_max_ms": 1512,
-  "selected_median_latency_ms": 318,
-  "selected_successful_rounds": 256,
-  "selected_jitter_median_ms": 52
+  "latency_min_ms": 114,
+  "latency_max_ms": 1266,
+  "selected_median_latency_ms": 316,
+  "selected_successful_rounds": 528,
+  "selected_jitter_median_ms": 106
 }
