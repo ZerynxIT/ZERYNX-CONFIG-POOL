@@ -4,8 +4,7 @@ Automated public configuration collector and validator. Runs on GitHub Actions e
 
 ## Output
 
-- `output/ZERYNX-CONFIG.txt` — general subscription output
-- `output/ZERYNX-CONFIG-NPV-TUNNEL.txt`, `output/ZERYNX-CONFIG-V2BOX.txt`, and `output/ZERYNX-CONFIG-V2RAYNG.txt` — app-specific subscriptions, regenerated and published together with the main pool
+- `output/ZERYNX-CONFIG.txt` — the single universal subscription link
 - `output/status.json` — run health and counts (never includes credentials)
 
 Raw output URL:
@@ -16,7 +15,7 @@ Raw output URL:
 1. Fetch all enabled, unique public source feeds concurrently (up to 32 source workers) with bounded response sizes and a 15-second read timeout; failed sources are isolated.
 2. Extract common share-link protocols, recursively decode Base64 feeds, and convert Clash YAML plus sing-box JSON outbound lists into portable share links.
 3. Validate supported protocol syntax, convert proxy objects, and deduplicate endpoint identities.
-4. Preflight a rotating window of up to 6,000 source-balanced candidates per run with a short 450 ms TCP reachability screen using up to 96 workers; the cursor advances across runs so large feeds are fully covered over time. UDP protocols are kept for sing-box testing and unreachable TCP endpoints are removed before the HTTPS timeout budget is used.
+4. Preflight a rotating window of up to 6,000 source-balanced candidates per run with a bounded 1.2-second TCP reachability screen using up to 96 workers; the cursor advances across runs so large feeds are fully covered over time. UDP protocols are kept for sing-box testing and unreachable TCP endpoints are removed before the HTTPS timeout budget is used.
 5. Run five independent HTTPS probe rounds against Cloudflare, Google and gstatic destinations; require at least three successful rounds; a timeout fails only that round, and the remaining rounds still run.
 6. Require at least three successful rounds out of five, rank by median successful latency, then reliability and jitter, and keep only results strictly below 2000 ms.
 7. Round-robin every unique candidate from every enabled source without a per-source truncation; publish a minimum of 50 and a maximum of 200 verified configurations; if fewer than 50 pass, fail the run and preserve the previous subscription instead of publishing an undersized list.
@@ -38,7 +37,7 @@ The recorded latency is an HTTPS request through the proxy from the GitHub Actio
 
 The workflow requests refreshes every 15 minutes at minutes 7, 22, 37, and 52 UTC to avoid the top-of-hour GitHub Actions congestion window. Each run has a 14-minute timeout and a single concurrency group to prevent overlapping publishers. GitHub Actions cron remains best-effort: GitHub may delay or drop scheduled events under load, so exact wall-clock execution cannot be guaranteed. Manual **Actions → ZERYNX Pool Update → Run workflow** forces a refresh.
 
-The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed. Freshly collected source candidates receive first priority for the HTTPS probe budget; previous published nodes are only rechecked if the fresh pool is still below the minimum. Fatal Python exceptions are recorded in `output/status.json`, while the previous validated subscription remains untouched.
+The workflow requires the default `GITHUB_TOKEN` with repository Contents write permission. No secrets are needed. A rotating sample of the previous known-good pool is revalidated first, then the remaining shared HTTPS probe budget is used for fresh source candidates. Fatal Python exceptions are recorded in `output/status.json`, while the previous validated subscription remains untouched.
 
 ## Safety and reliability
 
@@ -59,7 +58,7 @@ Use this single universal subscription URL in your VPN client:
 
 `https://raw.githubusercontent.com/ZerynxIT/ZERYNX-CONFIG-POOL/main/output/ZERYNX-CONFIG.txt`
 
-The list contains the validated public share links. Each client imports the protocols it supports and ignores incompatible entries; there is no need to choose between separate ZERYNX links.
+The list contains validated public share links. Each client imports the protocols it supports and ignores incompatible entries. No separate ZERYNX subscription URLs are needed.
 
 
 ## Barry-Far source integration
