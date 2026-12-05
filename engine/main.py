@@ -636,7 +636,7 @@ def probe_detailed(uri, timeout, probe_urls=None, rounds=3, required_successes=2
     round_errors = []
     # Give slower but viable public nodes a little more room; keep the
     # per-round ceiling bounded so one dead endpoint cannot stall the pool.
-    timeout_per_target = max(1.0, min(float(timeout), 2.5))
+    timeout_per_target = max(1.0, min(float(timeout), 4.0))
     try:
         with tempfile.TemporaryDirectory(prefix="zerynx-") as temp:
             config_file = Path(temp) / "config.json"
