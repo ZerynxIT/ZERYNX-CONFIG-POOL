@@ -41,12 +41,17 @@ jobs:
           if path.exists():
               try:
                   data = json.loads(path.read_text(encoding="utf-8"))
-                  stamp = data.get("last_attempt_utc") or data.get("updated_at_utc")
+                  # Only a successful publication may suppress the next
+                  # scheduled refresh. A failed attempt must be retried on the
+                  # next 15-minute slot rather than delaying recovery.
+                  stamp = data.get("updated_at_utc")
                   if stamp:
                       updated = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
                       age = (datetime.datetime.now(datetime.timezone.utc) - updated).total_seconds()
                       fresh = age < 14 * 60
                       print(f"Last successful publish age: {int(age)} seconds")
+                  else:
+                      print("No successful publication timestamp; refresh required.")
               except Exception as exc:
                   print(f"Status timestamp unavailable: {type(exc).__name__}")
           else:
