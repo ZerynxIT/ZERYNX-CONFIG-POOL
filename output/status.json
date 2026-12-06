@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "updated_at_utc": "2026-12-06T03:35:50Z",
-  "last_attempt_utc": "2026-12-06T03:35:50Z",
+  "updated_at_utc": "2026-12-06T12:40:34Z",
+  "last_attempt_utc": "2026-12-06T12:40:34Z",
   "last_attempt_status": "ok",
   "sources_enabled": 127,
   "sources_failed": 5,
@@ -30,17 +30,17 @@
   "source_fetch_stats": [
     {
       "source": "Surfboard Proxy-sorter IR",
-      "fetched_configs": 48,
+      "fetched_configs": 51,
       "fetch_error": null
     },
     {
       "source": "Surfboard TGParse",
-      "fetched_configs": 8068,
+      "fetched_configs": 8114,
       "fetch_error": null
     },
     {
       "source": "Surfboard converted",
-      "fetched_configs": 4181,
+      "fetched_configs": 4162,
       "fetch_error": null
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "source": "Surfboard custom UDP",
-      "fetched_configs": 59,
+      "fetched_configs": 92,
       "fetch_error": null
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       "source": "Surfboard custom IPv6",
-      "fetched_configs": 23,
+      "fetched_configs": 24,
       "fetch_error": null
     },
     {
@@ -90,22 +90,22 @@
     },
     {
       "source": "miladtahanian Config-Collector",
-      "fetched_configs": 390,
+      "fetched_configs": 380,
       "fetch_error": null
     },
     {
       "source": "goololgoo proxy-bot",
-      "fetched_configs": 640,
+      "fetched_configs": 781,
       "fetch_error": null
     },
     {
       "source": "0xRadikal verified configs",
-      "fetched_configs": 1399,
+      "fetched_configs": 956,
       "fetch_error": null
     },
     {
       "source": "0xRadikal fast configs",
-      "fetched_configs": 981,
+      "fetched_configs": 717,
       "fetch_error": null
     },
     {
@@ -185,27 +185,27 @@
     },
     {
       "source": "Free-SUB-Link | Base64 10ium_vmess_iran.txt",
-      "fetched_configs": 382,
+      "fetched_configs": 399,
       "fetch_error": null
     },
     {
       "source": "Free-SUB-Link | Base64 10ium_ss_iran.txt",
-      "fetched_configs": 762,
+      "fetched_configs": 766,
       "fetch_error": null
     },
     {
       "source": "Free-SUB-Link | Base64 10ium_trojan_iran.txt",
-      "fetched_configs": 435,
+      "fetched_configs": 426,
       "fetch_error": null
     },
     {
       "source": "Free-SUB-Link | Base64 10ium_vless_iran.txt",
-      "fetched_configs": 2122,
+      "fetched_configs": 2173,
       "fetch_error": null
     },
     {
       "source": "Free-SUB-Link | Base64 10ium_mixed_iran.txt",
-      "fetched_configs": 4200,
+      "fetched_configs": 4249,
       "fetch_error": null
     },
     {
@@ -430,12 +430,12 @@
     },
     {
       "source": "MohammadBahemmat V2ray-Collector all servers",
-      "fetched_configs": 458,
+      "fetched_configs": 690,
       "fetch_error": null
     },
     {
       "source": "liMilCo v2r all configs",
-      "fetched_configs": 17512,
+      "fetched_configs": 17623,
       "fetch_error": null
     },
     {
@@ -480,7 +480,7 @@
     },
     {
       "source": "TheCrowCreature trojan feed",
-      "fetched_configs": 3170,
+      "fetched_configs": 3171,
       "fetch_error": null
     },
     {
@@ -495,7 +495,7 @@
     },
     {
       "source": "Surfboard TGParse mixed",
-      "fetched_configs": 8068,
+      "fetched_configs": 8114,
       "fetch_error": null
     },
     {
@@ -525,22 +525,22 @@
     },
     {
       "source": "barry-far V2ray-Config All_Configs_Sub",
-      "fetched_configs": 8571,
+      "fetched_configs": 8558,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config All_Configs_base64_Sub",
-      "fetched_configs": 8571,
+      "fetched_configs": 8558,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config Sub1",
-      "fetched_configs": 478,
+      "fetched_configs": 482,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config Sub2",
-      "fetched_configs": 490,
+      "fetched_configs": 486,
       "fetch_error": null
     },
     {
@@ -555,27 +555,27 @@
     },
     {
       "source": "BIN-Network verified catalog all.txt",
-      "fetched_configs": 107,
+      "fetched_configs": 28,
       "fetch_error": null
     },
     {
       "source": "Qode curated tested nodes",
-      "fetched_configs": 543,
+      "fetched_configs": 542,
       "fetch_error": null
     },
     {
       "source": "SoliSpirit V2Ray configs Iran",
-      "fetched_configs": 166,
+      "fetched_configs": 167,
       "fetch_error": null
     },
     {
       "source": "SoliSpirit V2Ray configs Germany",
-      "fetched_configs": 867,
+      "fetched_configs": 870,
       "fetch_error": null
     },
     {
       "source": "ALIILAPRO v2rayNG Config subscription",
-      "fetched_configs": 5322,
+      "fetched_configs": 5342,
       "fetch_error": null
     },
     {
@@ -590,22 +590,22 @@
     },
     {
       "source": "looomix Node-Configs all protocols",
-      "fetched_configs": 3139,
+      "fetched_configs": 3817,
       "fetch_error": null
     },
     {
       "source": "mohammadaz2 v2rayConfigsForYou",
-      "fetched_configs": 375,
+      "fetched_configs": 359,
       "fetch_error": null
     },
     {
       "source": "Au1rxx verified subscriptions chunk 1",
-      "fetched_configs": 1763,
+      "fetched_configs": 1647,
       "fetch_error": null
     },
     {
       "source": "Au1rxx verified subscriptions chunk 2",
-      "fetched_configs": 825,
+      "fetched_configs": 799,
       "fetch_error": null
     },
     {
@@ -620,7 +620,7 @@
     },
     {
       "source": "mrdevmohamed V2ray Config aggregate",
-      "fetched_configs": 1468,
+      "fetched_configs": 1408,
       "fetch_error": null
     },
     {
@@ -630,234 +630,171 @@
     },
     {
       "source": "mrdevmohamed V2ray Config Base64 Sub2",
-      "fetched_configs": 468,
+      "fetched_configs": 408,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config Sub5",
-      "fetched_configs": 465,
+      "fetched_configs": 458,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config Sub6",
-      "fetched_configs": 481,
+      "fetched_configs": 479,
       "fetch_error": null
     },
     {
       "source": "barry-far V2ray-Config Sub7",
-      "fetched_configs": 478,
+      "fetched_configs": 477,
       "fetch_error": null
     },
     {
       "source": "BIN-Network verified VLESS catalog",
-      "fetched_configs": 76,
+      "fetched_configs": 24,
       "fetch_error": null
     },
     {
       "source": "BIN-Network verified Hysteria2 catalog",
-      "fetched_configs": 20,
+      "fetched_configs": 1,
       "fetch_error": null
     },
     {
       "source": "Qode full live-node catalog",
-      "fetched_configs": 29820,
+      "fetched_configs": 30320,
       "fetch_error": null
     }
   ],
-  "fetched_entries": 383669,
-  "unique_candidates": 139317,
-  "stable_under_2000ms": 170,
+  "fetched_entries": 384396,
+  "unique_candidates": 140117,
+  "stable_under_2000ms": 64,
   "probe_outcomes": {
-    "udp_deferred": 82,
-    "tcp_reachable": 3928,
-    "preflight_no_connect": 2283,
-    "invalid_config": 517,
-    "preflight_no_response": 3230,
-    "preflight_over_limit": 2,
-    "ok_3of3": 143,
-    "ok_2of3": 27,
-    "timeout": 241,
-    "startup_failed": 431,
-    "unstable": 2198
+    "udp_deferred": 13,
+    "tcp_reachable": 3374,
+    "preflight_no_connect": 2688,
+    "invalid_config": 271,
+    "preflight_no_response": 3694,
+    "preflight_over_limit": 3,
+    "unstable": 2219,
+    "ok_3of3": 58,
+    "timeout": 231,
+    "ok_2of3": 6,
+    "startup_failed": 525
   },
   "source_probe_outcomes": {
     "previous-known-good": {
-      "udp_deferred": 10,
-      "tcp_reachable": 30,
-      "ok_3of3": 33,
-      "ok_2of3": 5,
-      "timeout": 2
-    },
-    "Free-SUB-Link | multi-proxy-config-fetcher proxy_configs.txt": {
-      "udp_deferred": 71,
-      "tcp_reachable": 32,
-      "preflight_no_response": 90,
-      "preflight_no_connect": 65,
-      "unstable": 55,
-      "timeout": 42
+      "udp_deferred": 4,
+      "tcp_reachable": 35,
+      "preflight_no_connect": 1,
+      "unstable": 3,
+      "ok_3of3": 32,
+      "timeout": 2,
+      "ok_2of3": 2
     },
     "Free-SUB-Link | Collector vless_iran.txt": {
-      "tcp_reachable": 464,
-      "preflight_no_connect": 311,
-      "preflight_no_response": 306,
-      "invalid_config": 1,
-      "unstable": 299,
-      "timeout": 24,
-      "startup_failed": 3
-    },
-    "Free-SUB-Link | DiDiten HiN normal mix": {
-      "tcp_reachable": 15,
-      "preflight_no_connect": 32,
-      "preflight_no_response": 28,
-      "unstable": 9
-    },
-    "liMilCo v2r all configs": {
-      "preflight_no_connect": 163,
-      "invalid_config": 270,
-      "tcp_reachable": 81,
-      "preflight_no_response": 230,
-      "udp_deferred": 1,
-      "startup_failed": 42,
-      "unstable": 17,
-      "ok_2of3": 2,
-      "ok_3of3": 14,
-      "timeout": 2
-    },
-    "Alirewa v2ray-configs config": {
-      "tcp_reachable": 33,
-      "preflight_no_connect": 7,
-      "preflight_no_response": 3,
-      "unstable": 24,
-      "timeout": 3
-    },
-    "shabane kamaji merged": {
-      "tcp_reachable": 395,
-      "invalid_config": 54,
-      "preflight_no_connect": 187,
-      "preflight_no_response": 446,
-      "startup_failed": 320,
-      "ok_3of3": 2,
-      "timeout": 2,
-      "ok_2of3": 1,
-      "unstable": 1
-    },
-    "Free-SUB-Link | V2ray-Config main / All_Configs_Sub.txt": {
-      "tcp_reachable": 298,
-      "preflight_no_connect": 311,
-      "preflight_no_response": 465,
-      "invalid_config": 8,
-      "unstable": 161,
-      "timeout": 77,
-      "startup_failed": 31,
-      "ok_3of3": 20,
-      "ok_2of3": 4
-    },
-    "Free-SUB-Link | Collector trojan_iran.txt": {
-      "preflight_no_connect": 142,
-      "tcp_reachable": 206,
-      "preflight_no_response": 87,
-      "unstable": 186,
-      "startup_failed": 6,
-      "timeout": 9
-    },
-    "Free-SUB-Link | Collector vmess_iran.txt": {
-      "preflight_no_connect": 357,
-      "invalid_config": 179,
-      "tcp_reachable": 253,
-      "preflight_no_response": 293,
-      "unstable": 208,
-      "timeout": 37,
-      "ok_2of3": 1,
-      "ok_3of3": 2
-    },
-    "Free-SUB-Link | CollectorLite vless_iran.txt": {
-      "tcp_reachable": 93,
-      "preflight_no_connect": 37,
-      "invalid_config": 1,
-      "preflight_no_response": 39,
-      "unstable": 56,
-      "timeout": 13,
-      "ok_3of3": 16,
-      "startup_failed": 1,
-      "ok_2of3": 1
-    },
-    "Free-SUB-Link | Collector ss_iran.txt": {
-      "preflight_no_connect": 44,
-      "tcp_reachable": 11,
-      "preflight_no_response": 90,
-      "invalid_config": 2,
-      "unstable": 5,
-      "ok_3of3": 1
+      "tcp_reachable": 627,
+      "preflight_no_connect": 416,
+      "preflight_no_response": 467,
+      "startup_failed": 13,
+      "unstable": 483,
+      "timeout": 44
     },
     "shahin8920 Free-Configs sing-box JSON": {
-      "tcp_reachable": 393,
-      "preflight_no_connect": 265,
-      "preflight_no_response": 424,
-      "unstable": 319,
-      "timeout": 7
+      "preflight_no_connect": 428,
+      "tcp_reachable": 528,
+      "preflight_no_response": 553,
+      "udp_deferred": 2,
+      "startup_failed": 49,
+      "unstable": 362,
+      "timeout": 32,
+      "ok_3of3": 1
+    },
+    "Free-SUB-Link | Collector vmess_iran.txt": {
+      "preflight_no_connect": 287,
+      "invalid_config": 195,
+      "tcp_reachable": 209,
+      "preflight_no_response": 246,
+      "unstable": 179,
+      "timeout": 28,
+      "ok_3of3": 2
+    },
+    "shabane kamaji merged": {
+      "tcp_reachable": 548,
+      "preflight_no_connect": 281,
+      "invalid_config": 76,
+      "preflight_no_response": 606,
+      "startup_failed": 450,
+      "ok_3of3": 7,
+      "timeout": 4
+    },
+    "Free-SUB-Link | V2ray-Config main / All_Configs_Sub.txt": {
+      "preflight_no_connect": 328,
+      "tcp_reachable": 615,
+      "preflight_no_response": 564,
+      "udp_deferred": 3,
+      "startup_failed": 9,
+      "unstable": 484,
+      "timeout": 28,
+      "ok_3of3": 8,
+      "ok_2of3": 1
     },
     "shahin8920 Free-Configs Clash YAML": {
-      "tcp_reachable": 560,
-      "preflight_no_connect": 174,
-      "preflight_no_response": 348,
-      "unstable": 319,
-      "timeout": 7
-    },
-    "Free-SUB-Link | V2ray-Config Splitted-By-Protocol / vless.txt": {
-      "tcp_reachable": 459,
-      "preflight_no_response": 74,
-      "preflight_no_connect": 20,
-      "unstable": 222,
-      "ok_2of3": 13,
-      "ok_3of3": 55,
-      "startup_failed": 28,
-      "timeout": 7
+      "preflight_no_connect": 481,
+      "tcp_reachable": 412,
+      "preflight_no_response": 616,
+      "udp_deferred": 2,
+      "unstable": 370,
+      "timeout": 38,
+      "ok_3of3": 4,
+      "ok_2of3": 2
     },
     "shahin8920 Free-Configs URI": {
-      "tcp_reachable": 605,
-      "preflight_no_connect": 168,
-      "preflight_no_response": 307,
-      "invalid_config": 2,
-      "unstable": 317,
-      "timeout": 9
+      "tcp_reachable": 400,
+      "preflight_no_response": 642,
+      "preflight_no_connect": 466,
+      "udp_deferred": 2,
+      "unstable": 338,
+      "startup_failed": 4,
+      "timeout": 55,
+      "ok_3of3": 4,
+      "ok_2of3": 1
     }
   },
-  "probe_timeout_attempts": 488,
+  "probe_timeout_attempts": 432,
   "probe_timeout_budget": 1800,
   "probe_timeout_previous_budget": 150,
   "probe_timeout_fresh_budget": 1650,
-  "probe_timeout_previous_attempts": 9,
-  "probe_timeout_fresh_attempts": 479,
+  "probe_timeout_previous_attempts": 6,
+  "probe_timeout_fresh_attempts": 426,
   "probe_timeout_guarantee": "hard cap of 1800 actual HTTPS-through-proxy probe timeouts per run; 150 reserved for rechecking the previous known-good sample and 1650 reserved for fresh candidates; TCP preflight no-response is counted separately",
-  "preflight_no_response": 3230,
+  "preflight_no_response": 3694,
   "preflight_tcp_tested": 10040,
-  "preflight_tcp_reachable": 3928,
-  "previous_known_good_candidates": 40,
-  "previous_known_good_tested": 40,
+  "preflight_tcp_reachable": 3374,
+  "previous_known_good_candidates": 39,
+  "previous_known_good_tested": 39,
   "fresh_candidates_tested": 3000,
-  "fresh_candidate_cursor": 3084,
-  "fresh_candidate_total": 139277,
-  "fresh_preflight_cursor": 73738,
+  "fresh_candidate_cursor": 2739,
+  "fresh_candidate_total": 140077,
+  "fresh_preflight_cursor": 83738,
   "fresh_preflight_candidates_selected": 10000,
-  "fresh_preflight_eligible": 3968,
+  "fresh_preflight_eligible": 3345,
   "max_preflight_candidates_per_run": 10000,
   "max_deep_candidates_per_run": 3000,
   "source_priority_ordering": "all unique candidates are collected; reachable nodes are source-balanced and TCP-latency ranked; full sing-box validation rotates across the entire preflighted pool between runs so no source is starved; UDP nodes are deferred to sing-box",
   "probe_timeout_budget_exhausted": false,
-  "published": 170,
-  "special_names": 55,
+  "published": 64,
+  "special_names": 15,
   "app_compatible_counts": {
-    "NPV-TUNNEL": 170,
-    "V2BOX": 170,
-    "V2RAYNG": 170
+    "NPV-TUNNEL": 64,
+    "V2BOX": 64,
+    "V2RAYNG": 64
   },
   "latency_method": "TCP reachability screening followed by sing-box HTTPS requests through the proxy; five independent rounds across rotating HTTPS targets; at least three successful rounds required; median successful request latency; this is proxy request latency, not ICMP ping",
   "probe_workers": 32,
   "probe_rounds": 3,
   "required_successful_rounds": 2,
-  "latency_min_ms": 46,
-  "latency_max_ms": 1685,
-  "selected_median_latency_ms": 537,
-  "selected_successful_rounds": 483,
-  "selected_jitter_median_ms": 101
+  "latency_min_ms": 147,
+  "latency_max_ms": 933,
+  "selected_median_latency_ms": 492,
+  "selected_successful_rounds": 186,
+  "selected_jitter_median_ms": 110
 }
